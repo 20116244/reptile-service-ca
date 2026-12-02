@@ -11,10 +11,10 @@ Built as a college project in software engineering.
 - **Add** a reptile with a full care profile
 - **List** reptiles: all of them, or filtered by name, species, size, morphs, diet or health
 - **Update** a reptile's details
-- **Delete** a reptile
-- **Archive** reptiles you no longer keep, and **restore** them later
-- **Search** for a reptile
-- **Save and load** profiles to and from a JSON file (`notes.json`)
+- **Delete** a reptile, and **restore** it before you exit the app
+- **Archive** reptiles you no longer keep, and view them in the archived list
+- **Search** for a reptile by species
+- **Save and load** profiles to and from a JSON file (`reptiles.json`)
 - **Safe exit:** data is saved automatically when you quit. If loading failed at startup, the app does **not** save, so your existing file can't be overwritten with an empty list
 - **Logging** with [kotlin-logging](https://github.com/oshai/kotlin-logging)
 
@@ -96,7 +96,7 @@ cd reptile-service-ca
 
 Open the project in IntelliJ IDEA and run `main()` in `src/main/kotlin/Main.kt`.
 
-When it starts, the app looks for `notes.json` in the working directory and loads it if it's there.
+When it starts, the app looks for `reptiles.json` in the working directory and loads it if it's there.
 
 ### Run the tests
 
