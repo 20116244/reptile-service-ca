@@ -6,14 +6,17 @@ import java.time.LocalDate
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ReptileNoteTest {
 
-    // Fake serializer so the tests never touch reptiles.json
     private class FakeSerializer : Serializer {
-        override fun write(reptiles: List<Reptile>) {}
-        override fun read(): List<Reptile> = emptyList()
+        var saved: List<Reptile> = emptyList()
+        override fun write(reptiles: List<Reptile>) {
+            saved = reptiles.toList()
+        }
+        override fun read(): List<Reptile> = saved
     }
 
     private lateinit var reptileNote: ReptileNote
@@ -68,5 +71,155 @@ class ReptileNoteTest {
     @Test
     fun `search by name with no match returns empty list`() {
         assertTrue(reptileNote.searchReptilesByName("Godzilla").isEmpty())
+    }
+
+    @Test
+    fun `adding a reptile makes the list one bigger`() {
+        reptileNote.addReptile(reptile("Spike", "Bearded Dragon"))
+        assertEquals(4, reptileNote.getActiveReptiles().size)
+    }
+
+    @Test
+    fun `updating a reptile changes its details`() {
+        val result = reptileNote.updateReptile(0, reptile("Clemmie", "Hognose"))
+        assertTrue(result)
+        assertEquals("Clemmie", reptileNote.getActiveReptiles()[0].name)
+    }
+
+    @Test
+    fun `updating with a wrong index returns false`() {
+        assertFalse(reptileNote.updateReptile(99, reptile("Nobody", "None")))
+    }
+
+    @Test
+    fun `deleting a reptile moves it to the deleted list`() {
+        assertTrue(reptileNote.deleteReptile(0))
+        assertEquals(2, reptileNote.getActiveReptiles().size)
+        assertEquals("Clementine", reptileNote.getDeletedReptiles()[0].name)
+    }
+
+    @Test
+    fun `deleting with a wrong index returns false`() {
+        assertFalse(reptileNote.deleteReptile(99))
+        assertEquals(3, reptileNote.getActiveReptiles().size)
+    }
+
+    @Test
+    fun `restoring a deleted reptile brings it back`() {
+        reptileNote.deleteReptile(0)
+        assertTrue(reptileNote.restoreReptile(0))
+        assertEquals(3, reptileNote.getActiveReptiles().size)
+        assertTrue(reptileNote.getDeletedReptiles().isEmpty())
+    }
+
+    @Test
+    fun `restoring when nothing is deleted returns false`() {
+        assertFalse(reptileNote.restoreReptile(0))
+    }
+
+    @Test
+    fun `archiving a reptile moves it to the archived list`() {
+        assertTrue(reptileNote.archiveReptile(0))
+        assertEquals(2, reptileNote.getActiveReptiles().size)
+        assertEquals("Clementine", reptileNote.getArchivedReptiles()[0].name)
+    }
+
+    @Test
+    fun `archiving with a wrong index returns false`() {
+        assertFalse(reptileNote.archiveReptile(99))
+    }
+
+    @Test
+    fun `unarchiving a reptile makes it active again`() {
+        reptileNote.archiveReptile(0)
+        assertTrue(reptileNote.unarchiveReptile(0))
+        assertEquals(3, reptileNote.getActiveReptiles().size)
+        assertTrue(reptileNote.getArchivedReptiles().isEmpty())
+    }
+
+    @Test
+    fun `unarchiving when nothing is archived returns false`() {
+        assertFalse(reptileNote.unarchiveReptile(0))
+    }
+
+    @Test
+    fun `search by species finds the right reptile`() {
+        val results = reptileNote.searchReptilesBySpecies("gecko")
+        assertEquals(1, results.size)
+        assertEquals("Luna", results[0].name)
+    }
+
+    @Test
+    fun `search by morphs finds matching reptiles`() {
+        val gecko = reptile("Sunny", "Leopard Gecko")
+        gecko.morphs = "Tangerine"
+        reptileNote.addReptile(gecko)
+
+        val results = reptileNote.searchReptilesByMorphs("tangerine")
+        assertEquals(1, results.size)
+        assertEquals("Sunny", results[0].name)
+    }
+
+    @Test
+    fun `search by diet finds matching reptiles`() {
+        val dragon = reptile("Spike", "Bearded Dragon")
+        dragon.diet = "Crickets"
+        reptileNote.addReptile(dragon)
+
+        val results = reptileNote.searchReptilesByDiet("crickets")
+        assertEquals(1, results.size)
+        assertEquals("Spike", results[0].name)
+    }
+
+    @Test
+    fun `search by health finds matching reptiles`() {
+        val sickOne = reptile("Rex", "Iguana")
+        sickOne.health = "Shedding problems"
+        reptileNote.addReptile(sickOne)
+
+        val results = reptileNote.searchReptilesByHealth("shedding")
+        assertEquals(1, results.size)
+        assertEquals("Rex", results[0].name)
+    }
+
+    @Test
+    fun `searches do not show archived reptiles`() {
+        reptileNote.archiveReptile(0)
+        assertTrue(reptileNote.searchReptilesByName("Clementine").isEmpty())
+    }
+
+    @Test
+    fun `reptiles are sorted from shortest to longest`() {
+        val big = reptile("Big", "Python")
+        big.lengthCm = 200.0
+        val tiny = reptile("Tiny", "Gecko")
+        tiny.lengthCm = 10.0
+        reptileNote.addReptile(big)
+        reptileNote.addReptile(tiny)
+
+        val sorted = reptileNote.getReptilesSortedByLength()
+        assertEquals("Tiny", sorted.first().name)
+        assertEquals("Big", sorted.last().name)
+    }
+
+    @Test
+    fun `saving then loading brings back the saved reptiles`() {
+        reptileNote.store()
+        reptileNote.addReptile(reptile("Spike", "Bearded Dragon"))
+        assertEquals(4, reptileNote.getActiveReptiles().size)
+
+        reptileNote.load()
+        assertEquals(3, reptileNote.getActiveReptiles().size)
+        assertEquals("Clementine", reptileNote.getActiveReptiles()[0].name)
+    }
+
+    @Test
+    fun `saving then loading keeps archived reptiles archived`() {
+        reptileNote.archiveReptile(0)
+        reptileNote.store()
+        reptileNote.load()
+
+        assertEquals(1, reptileNote.getArchivedReptiles().size)
+        assertEquals("Clementine", reptileNote.getArchivedReptiles()[0].name)
     }
 }
