@@ -37,6 +37,7 @@ fun mainMenu(): Int {
          > |   7) Archive a Reptile Profile |
          > |   8) Search a Reptile          |
          > |   9) Restore a Reptile Profile |
+         > |  10) Unarchive a Reptile       |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -57,6 +58,7 @@ fun runMenu (){
             7 -> archiveReptileInfo()
             8 -> searchBySpecs()
             9 -> restoreReptileProfile()
+            10 -> unarchiveReptileInfo()
             0 -> {
                 if (loadFailed) {
                     println("Notes were not loaded, so they were not saved (to protect your file)")
@@ -93,6 +95,14 @@ fun archiveReptileInfo() {
     val id = readNextInt("Enter the index of the reptile to archive: ")
     if (reptileNote.archiveReptile(id))
         println("Archived")
+    else
+        println("Not found")
+}
+fun unarchiveReptileInfo() {
+    reptileNote.getArchivedReptiles().forEachIndexed { index, reptile -> println("$index: $reptile") }
+    val id = readNextInt("Enter the index of the reptile to unarchive: ")
+    if (reptileNote.unarchiveReptile(id))
+        println("Unarchived")
     else
         println("Not found")
 }
