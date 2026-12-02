@@ -41,6 +41,12 @@ class ReptileNote(private val serializer: Serializer) {
         active[index].isArchived = true
         return true
     }
+    fun unarchiveReptile(index: Int): Boolean {
+        val archived = getArchivedReptiles()
+        if (index !in archived.indices) return false
+        archived[index].isArchived = false
+        return true
+    }
     fun searchReptilesBySpecies(species: String): List<Reptile> =
         getActiveReptiles().filter { it.species.contains(species, ignoreCase = true) }
     fun searchReptilesByName(searchName: String): List<Reptile> =
