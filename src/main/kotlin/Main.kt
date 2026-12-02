@@ -227,15 +227,78 @@ fun listAllReptiles() {
            > """.trimMargin(">"))
 
     when (readNextInt("==>> ")) {
-        1 -> listAllReptiles()
-
-        3 -> updateReptileProfile()
-        4 -> deleteReptileProfile()
-        5 -> saveReptileInfos()
-        6 -> loadReptileProfile()
-        7 -> archiveReptileInfo()
-        8 -> searchBySpecs()
-        9 -> restoreReptileProfile()
+        1 -> listActiveReptiles()
+        2 -> searchByName()
+        3 -> searchBySpecs()
+        4 -> listBySize()
+        5 -> searchByMorphs()
+        6 -> searchByDiet()
+        7 -> searchByHealth()
+        8 -> listArchivedReptiles()
         else -> println("Invalid Option")
+    }
+}
+fun searchByName() {
+    val name = readNextLine("Enter the reptile's name to search: ")
+    if (name.isBlank()) {
+        println("No name entered")
+        return
+    }
+    val results = reptileNote.searchReptilesByName(name)
+    if (results.isEmpty()) {
+        println("No reptiles found with the name \"$name\"")
+    } else {
+        results.forEach { println(it) }
+    }
+}
+fun listActiveReptiles() {
+    val results = reptileNote.getActiveReptiles()
+    if (results.isEmpty()) {
+        println("No active reptiles")
+    } else {
+        results.forEach { println(it) }
+    }
+}
+fun listBySize() {
+    val results = reptileNote.getReptilesSortedByLength()
+    if (results.isEmpty()) {
+        println("No active reptiles")
+    } else {
+        results.forEach { println("${it.lengthCm} cm - ${it.name}") }
+    }
+}
+fun searchByMorphs() {
+    val morphs = readNextLine("Enter morph to search: ")
+    val results = reptileNote.searchReptilesByMorphs(morphs)
+    if (results.isEmpty()) {
+        println("No reptiles found with the morph \"$morphs\"")
+    } else {
+        results.forEach { println(it) }
+    }
+}
+fun searchByDiet() {
+    val diet = readNextLine("Enter diet to search: ")
+    val results = reptileNote.searchReptilesByDiet(diet)
+    if (results.isEmpty()) {
+        println("No reptiles found with the diet \"$diet\"")
+    } else {
+        results.forEach { println(it) }
+    }
+}
+fun searchByHealth() {
+    val health = readNextLine("Enter health status to search: ")
+    val results = reptileNote.searchReptilesByHealth(health)
+    if (results.isEmpty()) {
+        println("No reptiles found with the health \"$health\"")
+    } else {
+        results.forEach { println(it) }
+    }
+}
+fun listArchivedReptiles() {
+    val results = reptileNote.getArchivedReptiles()
+    if (results.isEmpty()) {
+        println("No archived reptiles")
+    } else {
+        results.forEach { println(it) }
     }
 }
