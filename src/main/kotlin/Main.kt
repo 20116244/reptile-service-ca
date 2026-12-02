@@ -80,7 +80,12 @@ fun restoreReptileProfile() {
 fun searchBySpecs() {
     val species = readNextLine("Enter species to search: ")
     if (species != "") {
-        reptileNote.searchReptilesBySpecies(species).forEach { println(it) }
+        val results = reptileNote.searchReptilesBySpecies(species)
+        if (results.isEmpty()) {
+            println("No reptiles found with the species \"$species\"")
+        } else {
+            results.forEach { println(it) }
+        }
     }
 }
 fun archiveReptileInfo() {
