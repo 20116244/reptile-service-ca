@@ -1,21 +1,20 @@
 package persistance
 
-import model.Reptile
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.kotlinModule
-import tools.jackson.module.kotlin.readValue
 import java.io.File
 
-class JSONSerializer(private val file: File) : Serializer {
+class JSONSerializer<T>(private val file: File, private val type: Class<T>) : Serializer<T> {
     private val mapper = JsonMapper.builder()
         .addModule(kotlinModule())
         .build()
 
-    override fun write(reptiles: List<Reptile>) {
-        mapper.writerWithDefaultPrettyPrinter().writeValue(file, reptiles)
+    override fun write(items: List<T>) {
+        mapper.writerWithDefaultPrettyPrinter().writeValue(file, items)
     }
 
-    override fun read(): List<Reptile> {
-        return mapper.readValue<List<Reptile>>(file)
+    override fun read(): List<T> {
+        val listType = mapper.typeFactory.constructCollectionType(List::class.java, type)
+        return mapper.readValue(file, listType)
     }
 }

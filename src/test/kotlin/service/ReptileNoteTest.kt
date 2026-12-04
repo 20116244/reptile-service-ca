@@ -12,16 +12,8 @@ import kotlin.test.assertTrue
 
 class ReptileNoteTest {
 
-    private class FakeSerializer : Serializer {
-        var saved: List<Reptile> = emptyList()
-        override fun write(reptiles: List<Reptile>) {
-            saved = reptiles.toList()
-        }
-        override fun read(): List<Reptile> = saved
-    }
-
-    private class BrokenSerializer : Serializer {
-        override fun write(reptiles: List<Reptile>) {}
+    private class BrokenSerializer : Serializer<Reptile> {
+        override fun write(items: List<Reptile>) {}
         override fun read(): List<Reptile> = throw IllegalStateException("broken file")
     }
 
@@ -49,7 +41,7 @@ class ReptileNoteTest {
 
     @BeforeTest
     fun setup() {
-        reptileNote = ReptileNote(FakeSerializer())
+        reptileNote = ReptileNote(FakeSerializer<Reptile>())
         reptileNote.addReptile(reptile("Clementine", "Hognose"))
         reptileNote.addReptile(reptile("Luna", "Leopard Gecko"))
         reptileNote.addReptile(reptile("Lucky", "Corn Snake"))
@@ -243,6 +235,45 @@ class ReptileNoteTest {
         assertFailsWith<IllegalStateException> { note.load() }
         assertEquals(listOf("Clementine"), note.getActiveReptiles().map { it.name })
         assertTrue(note.hasUnsavedChanges)
+    }
+
+    @Test
+    fun `each added reptile gets its own id`() {
+        val ids = reptileNote.getActiveReptiles().map { it.id }
+        assertEquals(listOf(1, 2, 3), ids)
+    }
+
+    @Test
+    fun `a reptile can be found by its id`() {
+        assertEquals("Luna", reptileNote.findReptileById(2)?.name)
+        assertEquals(null, reptileNote.findReptileById(99))
+    }
+
+    @Test
+    fun `updating a reptile keeps its id`() {
+        reptileNote.updateReptile(0, reptile("Clemmie", "Hognose"))
+        assertEquals(1, reptileNote.getActiveReptiles()[0].id)
+    }
+
+    @Test
+    fun `loading an old file without ids gives every reptile an id`() {
+        val serializer = FakeSerializer<Reptile>()
+        serializer.saved = listOf(reptile("Old1", "Hognose"), reptile("Old2", "Gecko"))
+        val note = ReptileNote(serializer)
+        note.load()
+        assertEquals(listOf(1, 2), note.getActiveReptiles().map { it.id })
+        note.addReptile(reptile("New", "Python"))
+        assertEquals("New", note.findReptileById(3)?.name)
+    }
+
+    @Test
+    fun `loading keeps existing ids and new reptiles continue after the highest`() {
+        val serializer = FakeSerializer<Reptile>()
+        serializer.saved = listOf(reptile("A", "Hognose").copy(id = 5), reptile("B", "Gecko").copy(id = 9))
+        val note = ReptileNote(serializer)
+        note.load()
+        note.addReptile(reptile("C", "Python"))
+        assertEquals(listOf(5, 9, 10), note.getActiveReptiles().map { it.id })
     }
 
     @Test

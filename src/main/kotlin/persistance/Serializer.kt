@@ -1,8 +1,6 @@
 package persistance
 
-import model.Reptile
-
-interface Serializer {
-    fun write(reptiles: List<Reptile>)
-    fun read(): List<Reptile>
+interface Serializer<T> {
+    fun write(items: List<T>)
+    fun read(): List<T>
 }
