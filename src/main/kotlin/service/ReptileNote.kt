@@ -54,15 +54,19 @@ class ReptileNote(private val serializer: Serializer) {
         return true
     }
     fun searchReptilesBySpecies(species: String): List<Reptile> =
-        getActiveReptiles().filter { it.species.contains(species, ignoreCase = true) }
+        searchActive(species) { it.species }
     fun searchReptilesByName(searchName: String): List<Reptile> =
-        getActiveReptiles().filter { it.name.contains(searchName, ignoreCase = true) }
+        searchActive(searchName) { it.name }
     fun searchReptilesByMorphs(morphs: String): List<Reptile> =
-        getActiveReptiles().filter { it.morphs.contains(morphs, ignoreCase = true) }
+        searchActive(morphs) { it.morphs }
     fun searchReptilesByDiet(diet: String): List<Reptile> =
-        getActiveReptiles().filter { it.diet.contains(diet, ignoreCase = true) }
+        searchActive(diet) { it.diet }
     fun searchReptilesByHealth(health: String): List<Reptile> =
-        getActiveReptiles().filter { it.health.contains(health, ignoreCase = true) }
+        searchActive(health) { it.health }
+    private fun searchActive(text: String, field: (Reptile) -> String): List<Reptile> {
+        if (text.isBlank()) return emptyList()
+        return getActiveReptiles().filter { field(it).contains(text.trim(), ignoreCase = true) }
+    }
     fun getReptilesSortedByLength(): List<Reptile> =
         getActiveReptiles().sortedBy { it.lengthCm }
     fun getArchivedReptiles(): List<Reptile> =
