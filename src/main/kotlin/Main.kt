@@ -53,7 +53,7 @@ fun runMenu (){
             3 -> updateReptileProfile()
             4 -> deleteReptileProfile()
             5 -> saveReptileInfos()
-            6 -> loadReptileProfile()
+            6 -> loadFromMenu()
             7 -> archiveReptileInfo()
             8 -> searchReptiles()
             9 -> restoreReptileProfile()
@@ -155,9 +155,21 @@ fun unarchiveReptileInfo() {
     else
         println("Not found")
 }
+fun loadFromMenu() {
+    if (reptileNote.hasUnsavedChanges &&
+        !readNextBoolean("You have unsaved changes. Load anyway and lose them? (y/n): ")) {
+        println("Load cancelled")
+        return
+    }
+    if (loadReptileProfile()) {
+        loadFailed = false
+    }
+}
 fun loadReptileProfile(): Boolean {
     try {
         reptileNote.load()
+        val count = reptileNote.getActiveReptiles().size + reptileNote.getArchivedReptiles().size
+        println("Loaded $count reptile(s)")
         return true
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
@@ -167,6 +179,7 @@ fun loadReptileProfile(): Boolean {
 fun saveReptileInfos() {
     try {
         reptileNote.store()
+        println("Saved")
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
     }
@@ -188,19 +201,19 @@ fun updateReptileProfile() {
     val name = readNextLine("New Nickname: ")
     val species = readNextLine("New Species: ")
     val sex = readNextLine("New Sex (Male/Female/Unknown): ")
-    val age = readNextInt("New Age (Years): ")
+    val age = readNextInt("New Age (Years): ", min = 0)
     val morphs = readNextLine("New Morphs: ")
     val adoptionDate = readNextDate("New Adoption date (day.month.year): ")
-    val weightGrams = readNextDouble("New Weight (Grams): ")
-    val lengthCm = readNextDouble("New Length (Cm): ")
+    val weightGrams = readNextDouble("New Weight (Grams): ", min = 0.0)
+    val lengthCm = readNextDouble("New Length (Cm): ", min = 0.0)
     val diet = readNextLine("New Diet: ")
     val health = readNextLine("New Health: ")
-    val friendliness = readNextInt("New Friendliness (0-10): ")
-    val terrariumSizeCm = readNextInt("New Terrarium size (Cm): ")
+    val friendliness = readNextInt("New Friendliness (0-10): ", min = 0, max = 10)
+    val terrariumSizeCm = readNextInt("New Terrarium size (Cm): ", min = 0)
     val habitat = readNextLine("New Habitat: ")
     val hotSideTempC = readNextDouble("New Hot side temperature (°C): ")
     val coolSideTempC = readNextDouble("New Cool side temperature (°C): ")
-    val humidityPercent = readNextDouble("New Humidity (%): ")
+    val humidityPercent = readNextDouble("New Humidity (%): ", min = 0.0, max = 100.0)
     val isArchived = readNextBoolean("Archive the reptile (y/n): ")
 
     val updated = Reptile(
@@ -235,19 +248,19 @@ fun addReptile(){
     val name = readNextLine("Nickname: ")
     val species = readNextLine("Sub Species: ")
     val sex = readNextLine("Sex (Male/Female/Unknown): ")
-    val age = readNextInt("Age (Years): ")
+    val age = readNextInt("Age (Years): ", min = 0)
     val morphs = readNextLine("Morphs: ")
     val adoptionDate = readNextDate("Adoption date (day.month.year): ")
-    val weightGrams = readNextDouble("Weight (Grams): ")
-    val lengthCm =  readNextDouble("Length (Cm): ")
+    val weightGrams = readNextDouble("Weight (Grams): ", min = 0.0)
+    val lengthCm =  readNextDouble("Length (Cm): ", min = 0.0)
     val diet = readNextLine("Diet: ")
     val health = readNextLine("Health:")
-    val friendliness = readNextInt("How friendly it is ? (0-10) ")
-    val terrariumSizeCm = readNextInt("Terrarium size (cm): ")
+    val friendliness = readNextInt("How friendly it is ? (0-10) ", min = 0, max = 10)
+    val terrariumSizeCm = readNextInt("Terrarium size (cm): ", min = 0)
     val habitat = readNextLine("Habitat: ")
     val hotSideTempC = readNextDouble("Temperature in Hot side: ")
     val coolSideTempC= readNextDouble("Temperature in Cold side: ")
-    val humidityPercent = readNextDouble("Humidity lvl: ")
+    val humidityPercent = readNextDouble("Humidity lvl (0-100%): ", min = 0.0, max = 100.0)
 
     reptileNote.addReptile(
         Reptile(
