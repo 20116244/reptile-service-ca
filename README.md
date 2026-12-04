@@ -10,10 +10,13 @@ Built as a college project in software engineering.
 
 - **Add** a reptile with a full care profile
 - **List** reptiles: all of them, or filtered by name, species, size, morphs, diet or health
+- **Search** reptiles by name, species, morphs, diet or health from its own menu. Searches ignore upper/lower case and match part of a word ("clem" finds "Clementine")
 - **Update** a reptile's details
 - **Delete** a reptile, and **restore** it before you exit the app
-- **Archive** reptiles you no longer keep, and view them in the archived list
-- **Search** for a reptile by species
+- **Archive** reptiles you no longer keep, **unarchive** them, and view them in the archived list
+- **Numbered lists:** Update, Delete, Archive, Unarchive and Restore show the reptiles with their numbers before asking which one, and the numbers are the same in every menu
+- **Readable display:** each reptile is shown as a short card instead of raw data
+- **Safe input:** a wrong date (like `31.2.2026` or `27/09/2026`) asks again instead of crashing, and a blank search tells you nothing was entered
 - **Save and load** profiles to and from a JSON file (`reptiles.json`)
 - **Safe exit:** data is saved automatically when you quit. If loading failed at startup, the app does **not** save, so your existing file can't be overwritten with an empty list
 - **Logging** with [kotlin-logging](https://github.com/oshai/kotlin-logging)
@@ -30,7 +33,7 @@ Built as a college project in software engineering.
 | Sex | Female | Text |
 | Age | 1 | Number (years) |
 | Morphs | Albino, Anaconda | Text |
-| Adoption date | 27/09/2026 | Text (day/month/year) |
+| Adoption date | 27.9.2026 | Date (day.month.year) |
 | Weight | 45 | Grams |
 | Length | 30 | Number (cm) |
 | Diet | Frozen/thawed mice | Text |
@@ -40,7 +43,7 @@ Built as a college project in software engineering.
 | Habitat | Sandy grasslands | Text |
 | Hot side temperature | 32 | Number (°C) |
 | Cold side temperature | 24 | Number (°C) |
-| Humidity | 30–40% | Text |
+| Humidity | 35 | Number (%) |
 
 ---
 
@@ -60,6 +63,7 @@ Built as a college project in software engineering.
  |   7) Archive a Reptile Profile |
  |   8) Search a Reptile          |
  |   9) Restore a Reptile Profile |
+ |  10) Unarchive a Reptile       |
  ----------------------------------
  |   0) Exit                      |
  ----------------------------------
@@ -76,6 +80,28 @@ Built as a college project in software engineering.
  6) List Reptile by diet
  7) List Reptile by health
  8) List All Archived Reptile Notes
+```
+
+### Search submenu
+
+```
+ 1) Name
+ 2) Species
+ 3) Morphs
+ 4) Diet
+ 5) Health
+ 0) Back to main menu
+```
+
+### Example output
+
+```
+0: Clementine (Heterodon nasicus)
+   Species: Western hognose | Sex: Female | Age: 4 years
+   Morphs: Albino | Diet: Mice | Health: Healthy
+   Size: 80 cm, 450 g | Friendliness: 6/10
+   Adopted: 27.9.2026
+   Terrarium: 120 cm, Sandy | Hot 30°C / Cool 27°C | Humidity 60%
 ```
 
 ---
@@ -101,8 +127,11 @@ When it starts, the app looks for `reptiles.json` in the working directory and l
 ### Run the tests
 
 ```bash
-./gradlew test
+./gradlew test      # macOS / Linux
+.\gradlew test      # Windows
 ```
+
+There are 47 unit tests covering the reptile store, the readable display and date input.
 
 ---
 
@@ -120,10 +149,14 @@ src/
     │   ├── Serializer.kt        # Save/load interface
     │   └── JSONSerializer.kt    # JSON save/load with Jackson
     └── utils/
-        └── UserInput.kt         # Input helpers (readNextInt, readNextLine)
+        └── UserInput.kt         # Input helpers (readNextInt, readNextLine, readNextDate…)
 └── test/kotlin/
-    └── service/
-        └── ReptileNoteTest.kt   # Unit tests
+    ├── model/
+    │   └── ReptileTest.kt       # Readable display tests
+    ├── service/
+    │   └── ReptileNoteTest.kt   # Reptile store tests
+    └── utils/
+        └── UserInputTest.kt     # Date input tests
 ```
 
 ---
@@ -138,13 +171,25 @@ src/
 
 ---
 
+## 🆕 What's new in V2
+
+- New **Search** menu: search by name, species, morphs, diet or health (before, only species)
+- Reptiles are shown as a **readable card** instead of raw data
+- **Numbered lists** before Update, Delete, Archive, Unarchive and Restore, with the same numbers in every menu
+- A **wrong adoption date** no longer crashes the app: it asks again
+- **Blank searches** show a message instead of listing every reptile
+- Unit tests went from 23 to 47
+
+---
+
 ## 🔮 Future improvements
 
 - Feeding and shedding log for each reptile
 - Weight history to track growth over time
 - Vet visit and medication tracking
 - Alerts when terrarium temperature or humidity is out of range
-- More unit tests to cover every menu option
+- Input range checks (friendliness 0–10, no negative age or weight)
+- More list options: by sex, age, friendliness or adoption date
 
 ---
 
