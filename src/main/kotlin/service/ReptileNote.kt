@@ -17,15 +17,21 @@ class ReptileNote(private val serializer: Serializer) {
     }
     fun addReptile(reptile: Reptile): Boolean =
         reptiles.add(reptile)
+
     fun updateReptile(index: Int, updated: Reptile): Boolean {
-        if (index !in reptiles.indices) return false
-        reptiles[index] = updated
+        val realIndex = activeToRealIndex(index) ?: return false
+        reptiles[realIndex] = updated
         return true
     }
     fun deleteReptile(index: Int): Boolean {
-        if (index !in reptiles.indices) return false
-        deletedReptiles.add(reptiles.removeAt(index))
+        val realIndex = activeToRealIndex(index) ?: return false
+        deletedReptiles.add(reptiles.removeAt(realIndex))
         return true
+    }
+    private fun activeToRealIndex(index: Int): Int? {
+        val active = getActiveReptiles()
+        if (index !in active.indices) return null
+        return reptiles.indexOfFirst { it === active[index] }
     }
     fun getDeletedReptiles(): List<Reptile> = deletedReptiles
     fun restoreReptile(index: Int): Boolean {
