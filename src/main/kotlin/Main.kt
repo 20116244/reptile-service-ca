@@ -76,7 +76,7 @@ fun restoreReptileProfile() {
         println("No deleted reptiles to restore")
         return
     }
-    deleted.forEachIndexed { index, reptile -> println("$index: $reptile") }
+    printReptiles(deleted, numbered = true)
     val id = readNextInt("Enter the index of the reptile to restore: ")
     if (reptileNote.restoreReptile(id))
         println("Restored")
@@ -118,7 +118,7 @@ fun runSearch(prompt: String, label: String, search: (String) -> List<Reptile>) 
     if (results.isEmpty()) {
         println("No reptiles found with the $label \"${text.trim()}\"")
     } else {
-        results.forEach { println(it) }
+        printReptiles(results)
     }
 }
 fun searchBySpecs() =
@@ -129,8 +129,15 @@ fun listActiveReptilesWithIndex(): Boolean {
         println("No active reptiles")
         return false
     }
-    active.forEachIndexed { index, reptile -> println("$index: $reptile") }
+    printReptiles(active, numbered = true)
     return true
+}
+fun printReptiles(reptiles: List<Reptile>, numbered: Boolean = false) {
+    reptiles.forEachIndexed { index, reptile ->
+        val prefix = if (numbered) "$index: " else ""
+        println(prefix + reptile.display())
+        println()
+    }
 }
 fun archiveReptileInfo() {
     if (!listActiveReptilesWithIndex()) return
@@ -141,7 +148,7 @@ fun archiveReptileInfo() {
         println("Not found")
 }
 fun unarchiveReptileInfo() {
-    reptileNote.getArchivedReptiles().forEachIndexed { index, reptile -> println("$index: $reptile") }
+    printReptiles(reptileNote.getArchivedReptiles(), numbered = true)
     val id = readNextInt("Enter the index of the reptile to unarchive: ")
     if (reptileNote.unarchiveReptile(id))
         println("Unarchived")
@@ -300,7 +307,7 @@ fun listActiveReptiles() {
     if (results.isEmpty()) {
         println("No active reptiles")
     } else {
-        results.forEach { println(it) }
+        printReptiles(results)
     }
 }
 fun listBySize() {
@@ -322,6 +329,6 @@ fun listArchivedReptiles() {
     if (results.isEmpty()) {
         println("No archived reptiles")
     } else {
-        results.forEach { println(it) }
+        printReptiles(results)
     }
 }
