@@ -1,16 +1,24 @@
 import java.io.File
+import model.Keeper
 import model.Reptile
+import model.ReptileKeeper
 import utils.readNextInt
 import utils.readNextLine
 import utils.readNextDouble
 import utils.readNextBoolean
 import utils.readNextDate
+import service.KeeperService
+import service.ReptileKeeperService
 import service.ReptileNote
 import persistance.JSONSerializer
 import java.time.format.DateTimeFormatter
 import io.github.oshai.kotlinlogging.KotlinLogging
 
-private val reptileNote = ReptileNote(JSONSerializer(File("reptiles.json")))
+private val keepersFile = File("keepers.json")
+private val reptileKeepersFile = File("reptileKeepers.json")
+private val reptileNote = ReptileNote(JSONSerializer(File("reptiles.json"), Reptile::class.java))
+private val keeperService = KeeperService(JSONSerializer(keepersFile, Keeper::class.java))
+private val reptileKeeperService = ReptileKeeperService(JSONSerializer(reptileKeepersFile, ReptileKeeper::class.java))
 private var loadFailed = false
 private val logger = KotlinLogging.logger {}
 
@@ -38,6 +46,7 @@ fun mainMenu(): Int {
          > |   8) Search a Reptile          |
          > |   9) Restore a Reptile Profile |
          > |  10) Unarchive a Reptile       |
+         > |  11) Manage Keepers            |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -59,6 +68,7 @@ fun runMenu (){
             8 -> searchReptiles()
             9 -> restoreReptileProfile()
             10 -> unarchiveReptileInfo()
+            11 -> runKeeperMenu()
             0 -> {
                 if (loadFailed) {
                     println("Notes were not loaded, so they were not saved (to protect your file)")
@@ -137,6 +147,8 @@ fun printReptiles(reptiles: List<Reptile>, numbered: Boolean = false) {
     reptiles.forEachIndexed { index, reptile ->
         val prefix = if (numbered) "$index: " else ""
         println(prefix + reptile.display())
+        val keeperNames = keepersOf(reptile).joinToString(", ") { it.name }
+        if (keeperNames.isNotEmpty()) println("   Keepers: $keeperNames")
         println()
     }
 }
@@ -157,7 +169,7 @@ fun unarchiveReptileInfo() {
         println("Not found")
 }
 fun loadFromMenu() {
-    if (reptileNote.hasUnsavedChanges &&
+    if (hasUnsavedChanges() &&
         !readNextBoolean("You have unsaved changes. Load anyway and lose them? (y/n): ")) {
         println("Load cancelled")
         return
@@ -169,8 +181,10 @@ fun loadFromMenu() {
 fun loadReptileProfile(): Boolean {
     try {
         reptileNote.load()
+        if (keepersFile.exists()) keeperService.load()
+        if (reptileKeepersFile.exists()) reptileKeeperService.load()
         val count = reptileNote.getActiveReptiles().size + reptileNote.getArchivedReptiles().size
-        println("Loaded $count reptile(s)")
+        println("Loaded $count reptile(s) and ${keeperService.getKeepers().size} keeper(s)")
         return true
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
@@ -180,6 +194,8 @@ fun loadReptileProfile(): Boolean {
 fun saveReptileInfos() {
     try {
         reptileNote.store()
+        keeperService.store()
+        reptileKeeperService.store()
         println("Saved")
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
@@ -368,5 +384,131 @@ fun listArchivedReptiles() {
         println("No archived reptiles")
     } else {
         printReptiles(results)
+    }
+}
+fun hasUnsavedChanges(): Boolean =
+    reptileNote.hasUnsavedChanges || keeperService.hasUnsavedChanges || reptileKeeperService.hasUnsavedChanges
+fun keepersOf(reptile: Reptile): List<Keeper> =
+    reptileKeeperService.getKeeperIdsForReptile(reptile.id).mapNotNull { keeperService.findKeeperById(it) }
+fun keeperMenu(): Int {
+    print("""
+         > ----------------------------------
+         > |        KEEPER MENU             |
+         > ----------------------------------
+         > |   1) Add a Keeper              |
+         > |   2) List All Keepers          |
+         > |   3) Update a Keeper           |
+         > |   4) Delete a Keeper           |
+         > |   5) Assign Keeper to Reptile  |
+         > |   6) Remove Keeper from Reptile|
+         > |   7) List Keepers of a Reptile |
+         > |   8) List Reptiles of a Keeper |
+         > ----------------------------------
+         > |   0) Back to main menu         |
+         > ----------------------------------
+         > """.trimMargin(">"))
+    return readNextInt("==>> ")
+}
+fun runKeeperMenu() {
+    var input: Int
+    do {
+        input = keeperMenu()
+        when (input) {
+            1 -> addKeeper()
+            2 -> listKeepersWithIndex()
+            3 -> updateKeeper()
+            4 -> deleteKeeper()
+            5 -> assignKeeperToReptile()
+            6 -> removeKeeperFromReptile()
+            7 -> listKeepersOfReptile()
+            8 -> listReptilesOfKeeper()
+            0 -> return
+            else -> println("Invalid Option")
+        }
+    } while (true)
+}
+fun addKeeper() {
+    val name = readNextLine("Keeper name: ")
+    val phone = readNextLine("Phone: ")
+    keeperService.addKeeper(Keeper(name = name, phone = phone))
+    println("Keeper added.")
+}
+fun listKeepersWithIndex(): Boolean {
+    val keepers = keeperService.getKeepers()
+    if (keepers.isEmpty()) {
+        println("No keepers")
+        return false
+    }
+    keepers.forEachIndexed { index, keeper -> println("$index: ${keeper.display()}") }
+    return true
+}
+fun chooseKeeper(prompt: String): Keeper? {
+    if (!listKeepersWithIndex()) return null
+    val keeper = keeperService.getKeepers().getOrNull(readNextInt(prompt))
+    if (keeper == null) println("Not found")
+    return keeper
+}
+fun chooseReptile(prompt: String): Reptile? {
+    if (!listActiveReptilesWithIndex()) return null
+    val reptile = reptileNote.getActiveReptiles().getOrNull(readNextInt(prompt))
+    if (reptile == null) println("Not found")
+    return reptile
+}
+fun updateKeeper() {
+    val keeper = chooseKeeper("Enter the index of the keeper to update: ") ?: return
+    val name = readNextLine("New name: ")
+    val phone = readNextLine("New phone: ")
+    keeperService.updateKeeper(keeper.id, Keeper(name = name, phone = phone))
+    println("Updated")
+}
+fun deleteKeeper() {
+    val keeper = chooseKeeper("Enter the index of the keeper to delete: ") ?: return
+    keeperService.deleteKeeper(keeper.id)
+    reptileKeeperService.removeLinksForKeeper(keeper.id)
+    println("Deleted")
+}
+fun assignKeeperToReptile() {
+    val reptile = chooseReptile("Enter the index of the reptile: ") ?: return
+    val keeper = chooseKeeper("Enter the index of the keeper to assign: ") ?: return
+    if (reptileKeeperService.linkKeeperToReptile(reptile.id, keeper.id))
+        println("${keeper.name} now looks after ${reptile.name}")
+    else
+        println("${keeper.name} already looks after ${reptile.name}")
+}
+fun removeKeeperFromReptile() {
+    val reptile = chooseReptile("Enter the index of the reptile: ") ?: return
+    val keepers = keepersOf(reptile)
+    if (keepers.isEmpty()) {
+        println("${reptile.name} has no keepers")
+        return
+    }
+    keepers.forEachIndexed { index, keeper -> println("$index: ${keeper.display()}") }
+    val keeper = keepers.getOrNull(readNextInt("Enter the index of the keeper to remove: "))
+    if (keeper == null) {
+        println("Not found")
+        return
+    }
+    reptileKeeperService.unlinkKeeperFromReptile(reptile.id, keeper.id)
+    println("${keeper.name} no longer looks after ${reptile.name}")
+}
+fun listKeepersOfReptile() {
+    val reptile = chooseReptile("Enter the index of the reptile: ") ?: return
+    val keepers = keepersOf(reptile)
+    if (keepers.isEmpty()) {
+        println("${reptile.name} has no keepers")
+    } else {
+        println("Keepers of ${reptile.name}:")
+        keepers.forEach { println("   ${it.display()}") }
+    }
+}
+fun listReptilesOfKeeper() {
+    val keeper = chooseKeeper("Enter the index of the keeper: ") ?: return
+    val reptiles = reptileKeeperService.getReptileIdsForKeeper(keeper.id)
+        .mapNotNull { reptileNote.findReptileById(it) }
+    if (reptiles.isEmpty()) {
+        println("${keeper.name} doesn't look after any reptiles")
+    } else {
+        println("Reptiles looked after by ${keeper.name}:")
+        printReptiles(reptiles)
     }
 }

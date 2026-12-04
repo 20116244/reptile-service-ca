@@ -8,6 +8,7 @@ private fun formatNumber(value: Double): String =
     if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
 
 data class Reptile (
+    var id: Int = 0,
     val scientificName: String,
     var name: String,
     var species: String,

@@ -3,9 +3,10 @@ package service
 import model.Reptile
 import persistance.Serializer
 
-class ReptileNote(private val serializer: Serializer) {
+class ReptileNote(private val serializer: Serializer<Reptile>) {
     private val reptiles = ArrayList<Reptile>()
     private val deletedReptiles = ArrayList<Reptile>()
+    private var lastId = 0
 
     var hasUnsavedChanges = false
         private set
@@ -14,6 +15,8 @@ class ReptileNote(private val serializer: Serializer) {
         val loaded = serializer.read()
         reptiles.clear()
         reptiles.addAll(loaded)
+        lastId = reptiles.maxOfOrNull { it.id } ?: 0
+        reptiles.filter { it.id == 0 }.forEach { it.id = ++lastId }
         hasUnsavedChanges = false
     }
 
@@ -22,12 +25,14 @@ class ReptileNote(private val serializer: Serializer) {
         hasUnsavedChanges = false
     }
     fun addReptile(reptile: Reptile): Boolean {
+        reptile.id = ++lastId
         hasUnsavedChanges = true
         return reptiles.add(reptile)
     }
 
     fun updateReptile(index: Int, updated: Reptile): Boolean {
         val realIndex = activeToRealIndex(index) ?: return false
+        updated.id = reptiles[realIndex].id
         reptiles[realIndex] = updated
         hasUnsavedChanges = true
         return true
@@ -43,6 +48,7 @@ class ReptileNote(private val serializer: Serializer) {
         if (index !in active.indices) return null
         return reptiles.indexOfFirst { it === active[index] }
     }
+    fun findReptileById(id: Int): Reptile? = reptiles.find { it.id == id }
     fun getDeletedReptiles(): List<Reptile> = deletedReptiles
     fun restoreReptile(index: Int): Boolean {
         if (index !in deletedReptiles.indices) return false
