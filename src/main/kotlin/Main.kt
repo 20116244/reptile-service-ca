@@ -4,10 +4,9 @@ import utils.readNextInt
 import utils.readNextLine
 import utils.readNextDouble
 import utils.readNextBoolean
+import utils.readNextDate
 import service.ReptileNote
 import persistance.JSONSerializer
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import io.github.oshai.kotlinlogging.KotlinLogging
 
 private val reptileNote = ReptileNote(JSONSerializer(File("reptiles.json")))
@@ -164,9 +163,7 @@ fun updateReptileProfile() {
     val sex = readNextLine("New Sex (Male/Female/Unknown): ")
     val age = readNextInt("New Age (Years): ")
     val morphs = readNextLine("New Morphs: ")
-    val adoptionDate = LocalDate.parse(
-        readNextLine("New Adoption date (day.month.year): "),
-        DateTimeFormatter.ofPattern("d.M.yyyy"))
+    val adoptionDate = readNextDate("New Adoption date (day.month.year): ")
     val weightGrams = readNextDouble("New Weight (Grams): ")
     val lengthCm = readNextDouble("New Length (Cm): ")
     val diet = readNextLine("New Diet: ")
@@ -213,9 +210,7 @@ fun addReptile(){
     val sex = readNextLine("Sex (Male/Female/Unknown): ")
     val age = readNextInt("Age (Years): ")
     val morphs = readNextLine("Morphs: ")
-    val adoptionDate = LocalDate.parse(
-        readNextLine("Adoption date (day.month.year): "),
-        DateTimeFormatter.ofPattern("d.M.yyyy"))
+    val adoptionDate = readNextDate("Adoption date (day.month.year): ")
     val weightGrams = readNextDouble("Weight (Grams): ")
     val lengthCm =  readNextDouble("Length (Cm): ")
     val diet = readNextLine("Diet: ")
