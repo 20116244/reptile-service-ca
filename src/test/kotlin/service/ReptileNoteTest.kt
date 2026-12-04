@@ -93,6 +93,35 @@ class ReptileNoteTest {
     }
 
     @Test
+    fun `updating one detail keeps all the other details`() {
+        val luna = reptileNote.getActiveReptiles()[1]
+        assertTrue(reptileNote.updateReptile(1, luna.copy(diet = "Crickets")))
+        val updated = reptileNote.getActiveReptiles()[1]
+        assertEquals("Crickets", updated.diet)
+        assertEquals(luna.copy(diet = "Crickets"), updated)
+    }
+
+    @Test
+    fun `updating several details one after another keeps every change`() {
+        val luna = reptileNote.getActiveReptiles()[1]
+        val changed = luna.copy(name = "Moon").copy(friendliness = 9).copy(health = "Shedding")
+        reptileNote.updateReptile(1, changed)
+        val updated = reptileNote.getActiveReptiles()[1]
+        assertEquals("Moon", updated.name)
+        assertEquals(9, updated.friendliness)
+        assertEquals("Shedding", updated.health)
+        assertEquals(luna.species, updated.species)
+    }
+
+    @Test
+    fun `updating after saving marks unsaved changes`() {
+        reptileNote.store()
+        val luna = reptileNote.getActiveReptiles()[1]
+        reptileNote.updateReptile(1, luna.copy(diet = "Crickets"))
+        assertTrue(reptileNote.hasUnsavedChanges)
+    }
+
+    @Test
     fun `updating with a wrong index returns false`() {
         assertFalse(reptileNote.updateReptile(99, reptile("Nobody", "None")))
     }

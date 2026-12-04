@@ -7,6 +7,7 @@ import utils.readNextBoolean
 import utils.readNextDate
 import service.ReptileNote
 import persistance.JSONSerializer
+import java.time.format.DateTimeFormatter
 import io.github.oshai.kotlinlogging.KotlinLogging
 
 private val reptileNote = ReptileNote(JSONSerializer(File("reptiles.json")))
@@ -194,50 +195,74 @@ fun deleteReptileProfile() {
         println("Not found")
     }
 }
+fun updateMenu(reptile: Reptile): Int {
+    print("""
+         > ----------------------------------
+         > |  Update ${reptile.name}
+         > ----------------------------------
+         > |   1) Nickname: ${reptile.name}
+         > |   2) Scientific name: ${reptile.scientificName}
+         > |   3) Species: ${reptile.species}
+         > |   4) Sex: ${reptile.sex}
+         > |   5) Age: ${reptile.age}
+         > |   6) Morphs: ${reptile.morphs}
+         > |   7) Adoption date: ${reptile.adoptionDate.format(DateTimeFormatter.ofPattern("d.M.uuuu"))}
+         > |   8) Weight (g): ${reptile.weightGrams}
+         > |   9) Length (cm): ${reptile.lengthCm}
+         > |  10) Diet: ${reptile.diet}
+         > |  11) Health: ${reptile.health}
+         > |  12) Friendliness (0-10): ${reptile.friendliness}
+         > |  13) Terrarium size (cm): ${reptile.terrariumSizeCm}
+         > |  14) Habitat: ${reptile.habitat}
+         > |  15) Hot side temperature (°C): ${reptile.hotSideTempC}
+         > |  16) Cool side temperature (°C): ${reptile.coolSideTempC}
+         > |  17) Humidity (%): ${reptile.humidityPercent}
+         > ----------------------------------
+         > |   0) Done
+         > ----------------------------------
+         > """.trimMargin(">"))
+    return readNextInt("==>> ")
+}
 fun updateReptileProfile() {
     if (!listActiveReptilesWithIndex()) return
     val id = readNextInt("Index of the reptile to update: ")
-    val scientificName = readNextLine("New Scientific Name: ")
-    val name = readNextLine("New Nickname: ")
-    val species = readNextLine("New Species: ")
-    val sex = readNextLine("New Sex (Male/Female/Unknown): ")
-    val age = readNextInt("New Age (Years): ", min = 0)
-    val morphs = readNextLine("New Morphs: ")
-    val adoptionDate = readNextDate("New Adoption date (day.month.year): ")
-    val weightGrams = readNextDouble("New Weight (Grams): ", min = 0.0)
-    val lengthCm = readNextDouble("New Length (Cm): ", min = 0.0)
-    val diet = readNextLine("New Diet: ")
-    val health = readNextLine("New Health: ")
-    val friendliness = readNextInt("New Friendliness (0-10): ", min = 0, max = 10)
-    val terrariumSizeCm = readNextInt("New Terrarium size (Cm): ", min = 0)
-    val habitat = readNextLine("New Habitat: ")
-    val hotSideTempC = readNextDouble("New Hot side temperature (°C): ")
-    val coolSideTempC = readNextDouble("New Cool side temperature (°C): ")
-    val humidityPercent = readNextDouble("New Humidity (%): ", min = 0.0, max = 100.0)
-    val isArchived = readNextBoolean("Archive the reptile (y/n): ")
+    val original = reptileNote.getActiveReptiles().getOrNull(id)
+    if (original == null) {
+        println("Not found")
+        return
+    }
+    var current: Reptile = original
+    do {
+        val choice = updateMenu(current)
+        current = when (choice) {
+            1 -> current.copy(name = readNextLine("New Nickname: "))
+            2 -> current.copy(scientificName = readNextLine("New Scientific Name: "))
+            3 -> current.copy(species = readNextLine("New Species: "))
+            4 -> current.copy(sex = readNextLine("New Sex (Male/Female/Unknown): "))
+            5 -> current.copy(age = readNextInt("New Age (Years): ", min = 0))
+            6 -> current.copy(morphs = readNextLine("New Morphs: "))
+            7 -> current.copy(adoptionDate = readNextDate("New Adoption date (day.month.year): "))
+            8 -> current.copy(weightGrams = readNextDouble("New Weight (Grams): ", min = 0.0))
+            9 -> current.copy(lengthCm = readNextDouble("New Length (Cm): ", min = 0.0))
+            10 -> current.copy(diet = readNextLine("New Diet: "))
+            11 -> current.copy(health = readNextLine("New Health: "))
+            12 -> current.copy(friendliness = readNextInt("New Friendliness (0-10): ", min = 0, max = 10))
+            13 -> current.copy(terrariumSizeCm = readNextInt("New Terrarium size (Cm): ", min = 0))
+            14 -> current.copy(habitat = readNextLine("New Habitat: "))
+            15 -> current.copy(hotSideTempC = readNextDouble("New Hot side temperature (°C): "))
+            16 -> current.copy(coolSideTempC = readNextDouble("New Cool side temperature (°C): "))
+            17 -> current.copy(humidityPercent = readNextDouble("New Humidity (%): ", min = 0.0, max = 100.0))
+            0 -> current
+            else -> {
+                println("Invalid Option")
+                current
+            }
+        }
+    } while (choice != 0)
 
-    val updated = Reptile(
-        scientificName = scientificName,
-        name = name,
-        species = species,
-        sex = sex,
-        age = age,
-        morphs = morphs,
-        adoptionDate = adoptionDate,
-        weightGrams = weightGrams,
-        lengthCm = lengthCm,
-        diet = diet,
-        health = health,
-        friendliness = friendliness,
-        terrariumSizeCm = terrariumSizeCm,
-        habitat = habitat,
-        hotSideTempC = hotSideTempC,
-        coolSideTempC = coolSideTempC,
-        humidityPercent = humidityPercent,
-        isArchived = isArchived
-    )
-
-    if (reptileNote.updateReptile(id, updated)) {
+    if (current == original) {
+        println("No changes made")
+    } else if (reptileNote.updateReptile(id, current)) {
         println("Updated")
     } else {
         println("Not found")
