@@ -7,25 +7,35 @@ class ReptileNote(private val serializer: Serializer) {
     private val reptiles = ArrayList<Reptile>()
     private val deletedReptiles = ArrayList<Reptile>()
 
+    var hasUnsavedChanges = false
+        private set
+
     fun load() {
+        val loaded = serializer.read()
         reptiles.clear()
-        reptiles.addAll(serializer.read())
+        reptiles.addAll(loaded)
+        hasUnsavedChanges = false
     }
 
     fun store() {
         serializer.write(reptiles)
+        hasUnsavedChanges = false
     }
-    fun addReptile(reptile: Reptile): Boolean =
-        reptiles.add(reptile)
+    fun addReptile(reptile: Reptile): Boolean {
+        hasUnsavedChanges = true
+        return reptiles.add(reptile)
+    }
 
     fun updateReptile(index: Int, updated: Reptile): Boolean {
         val realIndex = activeToRealIndex(index) ?: return false
         reptiles[realIndex] = updated
+        hasUnsavedChanges = true
         return true
     }
     fun deleteReptile(index: Int): Boolean {
         val realIndex = activeToRealIndex(index) ?: return false
         deletedReptiles.add(reptiles.removeAt(realIndex))
+        hasUnsavedChanges = true
         return true
     }
     private fun activeToRealIndex(index: Int): Int? {
@@ -37,6 +47,7 @@ class ReptileNote(private val serializer: Serializer) {
     fun restoreReptile(index: Int): Boolean {
         if (index !in deletedReptiles.indices) return false
         reptiles.add(deletedReptiles.removeAt(index))
+        hasUnsavedChanges = true
         return true
     }
     fun getActiveReptiles(): List<Reptile> =
@@ -45,12 +56,14 @@ class ReptileNote(private val serializer: Serializer) {
         val active = getActiveReptiles()
         if (index !in active.indices) return false
         active[index].isArchived = true
+        hasUnsavedChanges = true
         return true
     }
     fun unarchiveReptile(index: Int): Boolean {
         val archived = getArchivedReptiles()
         if (index !in archived.indices) return false
         archived[index].isArchived = false
+        hasUnsavedChanges = true
         return true
     }
     fun searchReptilesBySpecies(species: String): List<Reptile> =

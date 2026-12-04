@@ -6,6 +6,7 @@ import java.time.LocalDate
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -17,6 +18,11 @@ class ReptileNoteTest {
             saved = reptiles.toList()
         }
         override fun read(): List<Reptile> = saved
+    }
+
+    private class BrokenSerializer : Serializer {
+        override fun write(reptiles: List<Reptile>) {}
+        override fun read(): List<Reptile> = throw IllegalStateException("broken file")
     }
 
     private lateinit var reptileNote: ReptileNote
@@ -165,6 +171,49 @@ class ReptileNoteTest {
     @Test
     fun `search ignores spaces around the text`() {
         assertEquals(listOf("Luna"), reptileNote.searchReptilesByName("  Luna  ").map { it.name })
+    }
+
+    @Test
+    fun `adding a reptile marks unsaved changes`() {
+        assertTrue(reptileNote.hasUnsavedChanges)
+    }
+
+    @Test
+    fun `saving clears unsaved changes`() {
+        reptileNote.store()
+        assertFalse(reptileNote.hasUnsavedChanges)
+    }
+
+    @Test
+    fun `archiving after saving marks unsaved changes again`() {
+        reptileNote.store()
+        reptileNote.archiveReptile(0)
+        assertTrue(reptileNote.hasUnsavedChanges)
+    }
+
+    @Test
+    fun `a failed delete does not mark unsaved changes`() {
+        reptileNote.store()
+        reptileNote.deleteReptile(99)
+        assertFalse(reptileNote.hasUnsavedChanges)
+    }
+
+    @Test
+    fun `loading clears unsaved changes`() {
+        reptileNote.store()
+        reptileNote.addReptile(reptile("Spike", "Bearded Dragon"))
+        reptileNote.load()
+        assertFalse(reptileNote.hasUnsavedChanges)
+        assertEquals(3, reptileNote.getActiveReptiles().size)
+    }
+
+    @Test
+    fun `a failed load keeps the reptiles already in memory`() {
+        val note = ReptileNote(BrokenSerializer())
+        note.addReptile(reptile("Clementine", "Hognose"))
+        assertFailsWith<IllegalStateException> { note.load() }
+        assertEquals(listOf("Clementine"), note.getActiveReptiles().map { it.name })
+        assertTrue(note.hasUnsavedChanges)
     }
 
     @Test

@@ -45,4 +45,50 @@ class UserInputTest {
     fun `empty input returns null`() {
         assertNull(parseDateOrNull(""))
     }
+
+    @Test
+    fun `number inside the range is accepted`() {
+        assertEquals(7, parseIntInRange("7", 0, 10))
+    }
+
+    @Test
+    fun `numbers on the edge of the range are accepted`() {
+        assertEquals(0, parseIntInRange("0", 0, 10))
+        assertEquals(10, parseIntInRange("10", 0, 10))
+    }
+
+    @Test
+    fun `number above the range is rejected`() {
+        assertNull(parseIntInRange("50", 0, 10))
+    }
+
+    @Test
+    fun `negative number is rejected when the minimum is 0`() {
+        assertNull(parseIntInRange("-3", min = 0))
+    }
+
+    @Test
+    fun `text is rejected as a whole number`() {
+        assertNull(parseIntInRange("ten", 0, 10))
+    }
+
+    @Test
+    fun `whole number with no range accepts negatives`() {
+        assertEquals(-5, parseIntInRange("-5"))
+    }
+
+    @Test
+    fun `decimal number inside the range is accepted`() {
+        assertEquals(45.5, parseDoubleInRange(" 45.5 ", 0.0, 100.0))
+    }
+
+    @Test
+    fun `negative weight is rejected`() {
+        assertNull(parseDoubleInRange("-450", min = 0.0))
+    }
+
+    @Test
+    fun `humidity over 100 is rejected`() {
+        assertNull(parseDoubleInRange("120", 0.0, 100.0))
+    }
 }
