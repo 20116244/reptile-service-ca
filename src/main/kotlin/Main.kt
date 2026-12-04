@@ -114,8 +114,17 @@ fun searchBySpecs() {
         }
     }
 }
+fun listActiveReptilesWithIndex(): Boolean {
+    val active = reptileNote.getActiveReptiles()
+    if (active.isEmpty()) {
+        println("No active reptiles")
+        return false
+    }
+    active.forEachIndexed { index, reptile -> println("$index: $reptile") }
+    return true
+}
 fun archiveReptileInfo() {
-    reptileNote.getActiveReptiles().forEachIndexed { index, reptile -> println("$index: $reptile") }
+    if (!listActiveReptilesWithIndex()) return
     val id = readNextInt("Enter the index of the reptile to archive: ")
     if (reptileNote.archiveReptile(id))
         println("Archived")
@@ -147,6 +156,7 @@ fun saveReptileInfos() {
     }
 }
 fun deleteReptileProfile() {
+    if (!listActiveReptilesWithIndex()) return
     val id = readNextInt("Enter the index of the reptile to delete: ")
 
     if (reptileNote.deleteReptile(id)) {
@@ -156,6 +166,7 @@ fun deleteReptileProfile() {
     }
 }
 fun updateReptileProfile() {
+    if (!listActiveReptilesWithIndex()) return
     val id = readNextInt("Index of the reptile to update: ")
     val scientificName = readNextLine("New Scientific Name: ")
     val name = readNextLine("New Nickname: ")

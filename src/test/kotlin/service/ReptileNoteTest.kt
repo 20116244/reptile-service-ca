@@ -105,6 +105,33 @@ class ReptileNoteTest {
     }
 
     @Test
+    fun `deleting uses the same numbers as the active list when a reptile is archived`() {
+        reptileNote.archiveReptile(0)
+        assertTrue(reptileNote.deleteReptile(0))
+        assertEquals("Luna", reptileNote.getDeletedReptiles()[0].name)
+        assertEquals("Clementine", reptileNote.getArchivedReptiles()[0].name)
+        assertEquals(listOf("Lucky"), reptileNote.getActiveReptiles().map { it.name })
+    }
+
+    @Test
+    fun `updating uses the same numbers as the active list when a reptile is archived`() {
+        reptileNote.archiveReptile(0)
+        assertTrue(reptileNote.updateReptile(1, reptile("Lucky Updated", "Corn Snake")))
+        assertEquals(listOf("Luna", "Lucky Updated"), reptileNote.getActiveReptiles().map { it.name })
+        assertEquals("Clementine", reptileNote.getArchivedReptiles()[0].name)
+    }
+
+    @Test
+    fun `archived reptiles cannot be deleted or updated by number`() {
+        reptileNote.archiveReptile(0)
+        reptileNote.archiveReptile(0)
+        reptileNote.archiveReptile(0)
+        assertFalse(reptileNote.deleteReptile(0))
+        assertFalse(reptileNote.updateReptile(0, reptile("Nobody", "None")))
+        assertEquals(3, reptileNote.getArchivedReptiles().size)
+    }
+
+    @Test
     fun `restoring a deleted reptile brings it back`() {
         reptileNote.deleteReptile(0)
         assertTrue(reptileNote.restoreReptile(0))
