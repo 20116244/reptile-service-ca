@@ -323,7 +323,7 @@ fun listAllReptiles() {
            > |   6) List Reptile by diet              |
            > |   7) List Reptile by health            |     
            > |   8) List All Archived Reptile Notes   |
-           > ----------------------------------
+           > ---------------------------------- x
            > """.trimMargin(">"))
 
     when (readNextInt("==>> ")) {
