@@ -56,7 +56,7 @@ fun runMenu (){
             5 -> saveReptileInfos()
             6 -> loadReptileProfile()
             7 -> archiveReptileInfo()
-            8 -> searchBySpecs()
+            8 -> searchReptiles()
             9 -> restoreReptileProfile()
             10 -> unarchiveReptileInfo()
             0 -> {
@@ -78,6 +78,31 @@ fun restoreReptileProfile() {
         println("Restored")
     else
         println("Not found")
+}
+fun searchReptiles() {
+    print("""
+         > ----------------------------------
+         > |   Search Reptiles By...        |
+         > ----------------------------------
+         > |   1) Name                      |
+         > |   2) Species                   |
+         > |   3) Morphs                    |
+         > |   4) Diet                      |
+         > |   5) Health                    |
+         > ----------------------------------
+         > |   0) Back to main menu         |
+         > ----------------------------------
+         > """.trimMargin(">"))
+
+    when (readNextInt("==>> ")) {
+        1 -> searchByName()
+        2 -> searchBySpecs()
+        3 -> searchByMorphs()
+        4 -> searchByDiet()
+        5 -> searchByHealth()
+        0 -> return
+        else -> println("Invalid Option")
+    }
 }
 fun searchBySpecs() {
     val species = readNextLine("Enter species to search: ")
@@ -185,7 +210,7 @@ fun addReptile(){
     val scientificName = readNextLine("Scientific name: ")
     val name = readNextLine("Nickname: ")
     val species = readNextLine("Sub Species: ")
-    val sex = readNextLine("Sex (Male/Female/Unknown: ")
+    val sex = readNextLine("Sex (Male/Female/Unknown): ")
     val age = readNextInt("Age (Years): ")
     val morphs = readNextLine("Morphs: ")
     val adoptionDate = LocalDate.parse(
