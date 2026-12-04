@@ -132,6 +132,42 @@ class ReptileNoteTest {
     }
 
     @Test
+    fun `restoring picks the right reptile when several are deleted`() {
+        reptileNote.deleteReptile(0)
+        reptileNote.deleteReptile(0)
+        assertTrue(reptileNote.restoreReptile(1))
+        assertEquals(listOf("Clementine"), reptileNote.getDeletedReptiles().map { it.name })
+        assertEquals(listOf("Lucky", "Luna"), reptileNote.getActiveReptiles().map { it.name })
+    }
+
+    @Test
+    fun `restoring with a wrong index returns false`() {
+        reptileNote.deleteReptile(0)
+        assertFalse(reptileNote.restoreReptile(5))
+        assertEquals(1, reptileNote.getDeletedReptiles().size)
+    }
+
+    @Test
+    fun `empty search returns no reptiles for every search type`() {
+        assertTrue(reptileNote.searchReptilesByName("").isEmpty())
+        assertTrue(reptileNote.searchReptilesBySpecies("").isEmpty())
+        assertTrue(reptileNote.searchReptilesByMorphs("").isEmpty())
+        assertTrue(reptileNote.searchReptilesByDiet("").isEmpty())
+        assertTrue(reptileNote.searchReptilesByHealth("").isEmpty())
+    }
+
+    @Test
+    fun `search with only spaces returns no reptiles`() {
+        assertTrue(reptileNote.searchReptilesByName("   ").isEmpty())
+        assertTrue(reptileNote.searchReptilesByDiet("   ").isEmpty())
+    }
+
+    @Test
+    fun `search ignores spaces around the text`() {
+        assertEquals(listOf("Luna"), reptileNote.searchReptilesByName("  Luna  ").map { it.name })
+    }
+
+    @Test
     fun `restoring a deleted reptile brings it back`() {
         reptileNote.deleteReptile(0)
         assertTrue(reptileNote.restoreReptile(0))
