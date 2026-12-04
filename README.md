@@ -11,13 +11,13 @@ Built as a college project in software engineering.
 - **Add** a reptile with a full care profile
 - **List** reptiles: all of them, or filtered by name, species, size, morphs, diet or health
 - **Search** reptiles by name, species, morphs, diet or health from its own menu. Searches ignore upper/lower case and match part of a word ("clem" finds "Clementine")
-- **Update** a reptile's details
+- **Update** a reptile: pick which detail to change from a menu that shows the current values, and press 0 when done
 - **Delete** a reptile, and **restore** it before you exit the app
 - **Archive** reptiles you no longer keep, **unarchive** them, and view them in the archived list
 - **Numbered lists:** Update, Delete, Archive, Unarchive and Restore show the reptiles with their numbers before asking which one, and the numbers are the same in every menu
 - **Readable display:** each reptile is shown as a short card instead of raw data
-- **Safe input:** a wrong date (like `31.2.2026` or `27/09/2026`) asks again instead of crashing, and a blank search tells you nothing was entered
-- **Save and load** profiles to and from a JSON file (`reptiles.json`)
+- **Safe input:** a wrong date (like `31.2.2026` or `27/09/2026`) asks again instead of crashing, numbers outside their range (friendliness 0–10, humidity 0–100%, no negative age, weight, length or terrarium size) are asked again, and a blank search tells you nothing was entered
+- **Save and load** profiles to and from a JSON file (`reptiles.json`). Both confirm when they work, and Load warns you before replacing unsaved changes
 - **Safe exit:** data is saved automatically when you quit. If loading failed at startup, the app does **not** save, so your existing file can't be overwritten with an empty list
 - **Logging** with [kotlin-logging](https://github.com/oshai/kotlin-logging)
 
@@ -131,7 +131,7 @@ When it starts, the app looks for `reptiles.json` in the working directory and l
 .\gradlew test      # Windows
 ```
 
-There are 47 unit tests covering the reptile store, the readable display and date input.
+There are 65 unit tests covering the reptile store, the readable display, and date and number input.
 
 ---
 
@@ -156,7 +156,7 @@ src/
     ├── service/
     │   └── ReptileNoteTest.kt   # Reptile store tests
     └── utils/
-        └── UserInputTest.kt     # Date input tests
+        └── UserInputTest.kt     # Date and number input tests
 ```
 
 ---
@@ -171,6 +171,15 @@ src/
 
 ---
 
+## 🆕 What's new in V2.1
+
+- **Update** shows a menu with each detail and its current value: pick what to change instead of retyping all 18 fields
+- **Number range checks:** friendliness 0–10, humidity 0–100%, no negative age, weight, length or terrarium size
+- **Save** and **Load** confirm when they work, and Load warns you before replacing unsaved changes
+- A failed Load no longer empties the reptile list
+- Update no longer asks to archive the reptile: use the Archive / Unarchive options instead
+- Unit tests went from 47 to 65
+
 ## 🆕 What's new in V2
 
 - New **Search** menu: search by name, species, morphs, diet or health (before, only species)
@@ -184,12 +193,8 @@ src/
 
 ## 🔮 Future improvements
 
-- Feeding and shedding log for each reptile
+- Feeding log for each reptile, with "days since last meal"
 - Weight history to track growth over time
-- Vet visit and medication tracking
-- Alerts when terrarium temperature or humidity is out of range
-- Input range checks (friendliness 0–10, no negative age or weight)
-- More list options: by sex, age, friendliness or adoption date
 
 ---
 
