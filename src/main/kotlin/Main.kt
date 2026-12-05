@@ -11,6 +11,7 @@ import utils.readNextDouble
 import utils.readNextBoolean
 import utils.readNextDate
 import utils.dateFormat
+import utils.formatNumber
 import service.KeeperService
 import service.ReptileKeeperService
 import service.ReptileService
@@ -21,8 +22,8 @@ private val reptilesFile = File("reptiles.json")
 private val keepersFile = File("keepers.json")
 private val reptileKeepersFile = File("reptileKeepers.json")
 private val reptileService = ReptileService(JSONSerializer(reptilesFile, Reptile::class.java))
-private val keeperService = KeeperService(JSONSerializer(keepersFile, Keeper::class.java))
 private val reptileKeeperService = ReptileKeeperService(JSONSerializer(reptileKeepersFile, ReptileKeeper::class.java))
+private val keeperService = KeeperService(JSONSerializer(keepersFile, Keeper::class.java), reptileKeeperService)
 private var loadFailed = false
 private val logger = KotlinLogging.logger {}
 
@@ -87,17 +88,14 @@ fun runMenu (){
     } while (input != 0)
 }
 fun restoreReptileProfile() {
-    val deleted = reptileService.getDeletedReptiles()
-    if (deleted.isEmpty()) {
-        println("No deleted reptiles to restore")
-        return
-    }
-    printReptiles(deleted, numbered = true)
-    val id = readNextInt("Enter the index of the reptile to restore: ")
-    if (reptileService.restoreReptile(id))
-        println("Restored")
-    else
-        println("Not found")
+    val index = chooseIndex(
+        reptileService.getDeletedReptiles(),
+        "No deleted reptiles to restore",
+        "Enter the index of the reptile to restore: ",
+        ::printNumberedReptiles
+    ) ?: return
+    reptileService.restoreReptile(index)
+    println("Restored")
 }
 fun searchReptiles() {
     print("""
@@ -130,24 +128,10 @@ fun runSearch(prompt: String, label: String, search: (String) -> List<Reptile>) 
         println("No $label entered")
         return
     }
-    val results = search(text)
-    if (results.isEmpty()) {
-        println("No reptiles found with the $label \"${text.trim()}\"")
-    } else {
-        printReptiles(results)
-    }
+    printListOrMessage(search(text), "No reptiles found with the $label \"${text.trim()}\"", ::printReptiles)
 }
 fun searchBySpecies() =
     runSearch("Enter species to search: ", "species", reptileService::searchReptilesBySpecies)
-fun listActiveReptilesWithIndex(): Boolean {
-    val active = reptileService.getActiveReptiles()
-    if (active.isEmpty()) {
-        println("No active reptiles")
-        return false
-    }
-    printReptiles(active, numbered = true)
-    return true
-}
 fun printReptiles(reptiles: List<Reptile>, numbered: Boolean = false) {
     reptiles.forEachIndexed { index, reptile ->
         val prefix = if (numbered) "$index: " else ""
@@ -157,26 +141,54 @@ fun printReptiles(reptiles: List<Reptile>, numbered: Boolean = false) {
         println()
     }
 }
-fun archiveReptileInfo() {
-    if (!listActiveReptilesWithIndex()) return
-    val id = readNextInt("Enter the index of the reptile to archive: ")
-    if (reptileService.archiveReptile(id))
-        println("Archived")
-    else
+fun printNumberedReptiles(reptiles: List<Reptile>) = printReptiles(reptiles, numbered = true)
+fun printNumberedKeepers(keepers: List<Keeper>) =
+    keepers.forEachIndexed { index, keeper -> println("$index: ${keeper.display()}") }
+fun <T> printListOrMessage(items: List<T>, emptyMessage: String, printItems: (List<T>) -> Unit) {
+    if (items.isEmpty()) {
+        println(emptyMessage)
+    } else {
+        printItems(items)
+    }
+}
+fun <T> chooseIndex(items: List<T>, emptyMessage: String, prompt: String, printItems: (List<T>) -> Unit): Int? {
+    if (items.isEmpty()) {
+        println(emptyMessage)
+        return null
+    }
+    printItems(items)
+    val index = readNextInt(prompt)
+    if (index !in items.indices) {
         println("Not found")
+        return null
+    }
+    return index
+}
+fun chooseActiveReptileIndex(prompt: String): Int? =
+    chooseIndex(reptileService.getActiveReptiles(), "No active reptiles", prompt, ::printNumberedReptiles)
+fun chooseReptile(prompt: String): Reptile? {
+    val index = chooseActiveReptileIndex(prompt) ?: return null
+    return reptileService.getActiveReptiles()[index]
+}
+fun chooseKeeper(prompt: String): Keeper? {
+    val keepers = keeperService.getKeepers()
+    val index = chooseIndex(keepers, "No keepers", prompt, ::printNumberedKeepers) ?: return null
+    return keepers[index]
+}
+fun archiveReptileInfo() {
+    val index = chooseActiveReptileIndex("Enter the index of the reptile to archive: ") ?: return
+    reptileService.archiveReptile(index)
+    println("Archived")
 }
 fun unarchiveReptileInfo() {
-    val archived = reptileService.getArchivedReptiles()
-    if (archived.isEmpty()) {
-        println("No archived reptiles")
-        return
-    }
-    printReptiles(archived, numbered = true)
-    val id = readNextInt("Enter the index of the reptile to unarchive: ")
-    if (reptileService.unarchiveReptile(id))
-        println("Unarchived")
-    else
-        println("Not found")
+    val index = chooseIndex(
+        reptileService.getArchivedReptiles(),
+        "No archived reptiles",
+        "Enter the index of the reptile to unarchive: ",
+        ::printNumberedReptiles
+    ) ?: return
+    reptileService.unarchiveReptile(index)
+    println("Unarchived")
 }
 fun loadFromMenu() {
     if (hasUnsavedChanges() &&
@@ -197,7 +209,7 @@ fun loadAll(): Boolean {
         if (reptilesFile.exists()) reptileService.load()
         if (keepersFile.exists()) keeperService.load()
         if (reptileKeepersFile.exists()) reptileKeeperService.load()
-        val count = reptileService.getActiveReptiles().size + reptileService.getArchivedReptiles().size
+        val count = reptileService.getAllReptiles().size
         println("Loaded $count reptile(s) and ${keeperService.getKeepers().size} keeper(s)")
         return true
     } catch (e: Exception) {
@@ -216,14 +228,9 @@ fun saveAll() {
     }
 }
 fun deleteReptileProfile() {
-    if (!listActiveReptilesWithIndex()) return
-    val id = readNextInt("Enter the index of the reptile to delete: ")
-
-    if (reptileService.deleteReptile(id)) {
-        println("Deleted")
-    } else {
-        println("Not found")
-    }
+    val index = chooseActiveReptileIndex("Enter the index of the reptile to delete: ") ?: return
+    reptileService.deleteReptile(index)
+    println("Deleted")
 }
 fun updateMenu(reptile: Reptile): Int {
     print("""
@@ -254,13 +261,8 @@ fun updateMenu(reptile: Reptile): Int {
     return readNextInt("==>> ")
 }
 fun updateReptileProfile() {
-    if (!listActiveReptilesWithIndex()) return
-    val id = readNextInt("Index of the reptile to update: ")
-    val original = reptileService.getActiveReptiles().getOrNull(id)
-    if (original == null) {
-        println("Not found")
-        return
-    }
+    val index = chooseActiveReptileIndex("Index of the reptile to update: ") ?: return
+    val original = reptileService.getActiveReptiles()[index]
     var current: Reptile = original
     do {
         val choice = updateMenu(current)
@@ -292,7 +294,7 @@ fun updateReptileProfile() {
 
     if (current == original) {
         println("No changes made")
-    } else if (reptileService.updateReptile(id, current)) {
+    } else if (reptileService.updateReptile(index, current)) {
         println("Updated")
     } else {
         println("Not found")
@@ -375,38 +377,22 @@ fun listMenu() {
 }
 fun searchByName() =
     runSearch("Enter the reptile's name to search: ", "name", reptileService::searchReptilesByName)
-fun listActiveReptiles() {
-    val results = reptileService.getActiveReptiles()
-    if (results.isEmpty()) {
-        println("No active reptiles")
-    } else {
-        printReptiles(results)
+fun listActiveReptiles() =
+    printListOrMessage(reptileService.getActiveReptiles(), "No active reptiles", ::printReptiles)
+fun listBySize() =
+    printListOrMessage(reptileService.getReptilesSortedByLength(), "No active reptiles") { reptiles ->
+        reptiles.forEach { println("${formatNumber(it.lengthCm)} cm - ${it.name}") }
     }
-}
-fun listBySize() {
-    val results = reptileService.getReptilesSortedByLength()
-    if (results.isEmpty()) {
-        println("No active reptiles")
-    } else {
-        results.forEach { println("${it.lengthCm} cm - ${it.name}") }
-    }
-}
 fun searchByMorphs() =
     runSearch("Enter morph to search: ", "morph", reptileService::searchReptilesByMorphs)
 fun searchByDiet() =
     runSearch("Enter diet to search: ", "diet", reptileService::searchReptilesByDiet)
 fun searchByHealth() =
     runSearch("Enter health status to search: ", "health", reptileService::searchReptilesByHealth)
-fun listArchivedReptiles() {
-    val results = reptileService.getArchivedReptiles()
-    if (results.isEmpty()) {
-        println("No archived reptiles")
-    } else {
-        printReptiles(results)
-    }
-}
+fun listArchivedReptiles() =
+    printListOrMessage(reptileService.getArchivedReptiles(), "No archived reptiles", ::printReptiles)
 fun removeLinksOfDeletedReptiles() {
-    val reptileIds = (reptileService.getActiveReptiles() + reptileService.getArchivedReptiles()).map { it.id }
+    val reptileIds = reptileService.getAllReptiles().map { it.id }
     reptileKeeperService.removeLinksForReptilesNotIn(reptileIds)
 }
 fun hasUnsavedChanges(): Boolean =
@@ -438,7 +424,7 @@ fun runKeeperMenu() {
         input = keeperMenu()
         when (input) {
             1 -> addKeeper()
-            2 -> listKeepersWithIndex()
+            2 -> listKeepers()
             3 -> updateKeeper()
             4 -> deleteKeeper()
             5 -> assignKeeperToReptile()
@@ -456,27 +442,8 @@ fun addKeeper() {
     keeperService.addKeeper(Keeper(name = name, phone = phone))
     println("Keeper added.")
 }
-fun listKeepersWithIndex(): Boolean {
-    val keepers = keeperService.getKeepers()
-    if (keepers.isEmpty()) {
-        println("No keepers")
-        return false
-    }
-    keepers.forEachIndexed { index, keeper -> println("$index: ${keeper.display()}") }
-    return true
-}
-fun chooseKeeper(prompt: String): Keeper? {
-    if (!listKeepersWithIndex()) return null
-    val keeper = keeperService.getKeepers().getOrNull(readNextInt(prompt))
-    if (keeper == null) println("Not found")
-    return keeper
-}
-fun chooseReptile(prompt: String): Reptile? {
-    if (!listActiveReptilesWithIndex()) return null
-    val reptile = reptileService.getActiveReptiles().getOrNull(readNextInt(prompt))
-    if (reptile == null) println("Not found")
-    return reptile
-}
+fun listKeepers() =
+    printListOrMessage(keeperService.getKeepers(), "No keepers", ::printNumberedKeepers)
 fun updateKeeper() {
     val keeper = chooseKeeper("Enter the index of the keeper to update: ") ?: return
     val name = readNextLine("New name (Enter to keep ${keeper.name}): ").trim().ifBlank { keeper.name }
@@ -494,7 +461,6 @@ fun updateKeeper() {
 fun deleteKeeper() {
     val keeper = chooseKeeper("Enter the index of the keeper to delete: ") ?: return
     keeperService.deleteKeeper(keeper.id)
-    reptileKeeperService.removeLinksForKeeper(keeper.id)
     println("Deleted")
 }
 fun assignKeeperToReptile() {
@@ -508,25 +474,19 @@ fun assignKeeperToReptile() {
 fun removeKeeperFromReptile() {
     val reptile = chooseReptile("Enter the index of the reptile: ") ?: return
     val keepers = keepersOf(reptile)
-    if (keepers.isEmpty()) {
-        println("${reptile.name} has no keepers")
-        return
-    }
-    keepers.forEachIndexed { index, keeper -> println("$index: ${keeper.display()}") }
-    val keeper = keepers.getOrNull(readNextInt("Enter the index of the keeper to remove: "))
-    if (keeper == null) {
-        println("Not found")
-        return
-    }
+    val index = chooseIndex(
+        keepers,
+        "${reptile.name} has no keepers",
+        "Enter the index of the keeper to remove: ",
+        ::printNumberedKeepers
+    ) ?: return
+    val keeper = keepers[index]
     reptileKeeperService.unlinkKeeperFromReptile(reptile.id, keeper.id)
     println("${keeper.name} no longer looks after ${reptile.name}")
 }
 fun listKeepersOfReptile() {
     val reptile = chooseReptile("Enter the index of the reptile: ") ?: return
-    val keepers = keepersOf(reptile)
-    if (keepers.isEmpty()) {
-        println("${reptile.name} has no keepers")
-    } else {
+    printListOrMessage(keepersOf(reptile), "${reptile.name} has no keepers") { keepers ->
         println("Keepers of ${reptile.name}:")
         keepers.forEach { println("   ${it.display()}") }
     }
@@ -535,10 +495,8 @@ fun listReptilesOfKeeper() {
     val keeper = chooseKeeper("Enter the index of the keeper: ") ?: return
     val reptiles = reptileKeeperService.getReptileIdsForKeeper(keeper.id)
         .mapNotNull { reptileService.findReptileById(it) }
-    if (reptiles.isEmpty()) {
-        println("${keeper.name} doesn't look after any reptiles")
-    } else {
+    printListOrMessage(reptiles, "${keeper.name} doesn't look after any reptiles") {
         println("Reptiles looked after by ${keeper.name}:")
-        printReptiles(reptiles)
+        printReptiles(it)
     }
 }

@@ -49,6 +49,7 @@ class ReptileService(private val serializer: Serializer<Reptile>) {
         return reptiles.indexOfFirst { it === active[index] }
     }
     fun findReptileById(id: Int): Reptile? = reptiles.find { it.id == id }
+    fun getAllReptiles(): List<Reptile> = reptiles
     fun getDeletedReptiles(): List<Reptile> = deletedReptiles
     fun restoreReptile(index: Int): Boolean {
         if (index !in deletedReptiles.indices) return false

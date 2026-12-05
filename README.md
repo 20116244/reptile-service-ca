@@ -159,7 +159,7 @@ When it starts, the app looks for `reptiles.json`, `keepers.json` and `reptileKe
 .\gradlew test      # Windows
 ```
 
-There are 97 unit tests covering the reptile store, the keeper store, the keeper–reptile links, the readable display, and date and number input.
+There are 101 unit tests covering the reptile store, the keeper store, the keeper–reptile links, the readable display, and date and number input.
 
 ---
 
