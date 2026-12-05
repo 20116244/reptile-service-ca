@@ -1,11 +1,7 @@
 package model
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-
-private val displayDateFormat = DateTimeFormatter.ofPattern("d.M.uuuu")
-
-private fun formatNumber(value: Double): String =
-    if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
+import utils.dateFormat
+import utils.formatNumber
 
 data class Reptile (
     var id: Int = 0,
@@ -36,7 +32,7 @@ data class Reptile (
             "   Species: $species | Sex: $sex | Age: $age $years",
             "   Morphs: $morphs | Diet: $diet | Health: $health",
             "   Size: ${formatNumber(lengthCm)} cm, ${formatNumber(weightGrams)} g | Friendliness: $friendliness/10",
-            "   Adopted: ${adoptionDate.format(displayDateFormat)}",
+            "   Adopted: ${adoptionDate.format(dateFormat)}",
             "   Terrarium: $terrariumSizeCm cm, $habitat | Hot ${formatNumber(hotSideTempC)}°C / Cool ${formatNumber(coolSideTempC)}°C | Humidity ${formatNumber(humidityPercent)}%"
         ).joinToString("\n")
     }

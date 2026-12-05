@@ -7,11 +7,11 @@ import utils.readNextLine
 import utils.readNextDouble
 import utils.readNextBoolean
 import utils.readNextDate
+import utils.dateFormat
 import service.KeeperService
 import service.ReptileKeeperService
 import service.ReptileNote
 import persistance.JSONSerializer
-import java.time.format.DateTimeFormatter
 import io.github.oshai.kotlinlogging.KotlinLogging
 
 private val keepersFile = File("keepers.json")
@@ -222,7 +222,7 @@ fun updateMenu(reptile: Reptile): Int {
          > |   4) Sex: ${reptile.sex}
          > |   5) Age: ${reptile.age}
          > |   6) Morphs: ${reptile.morphs}
-         > |   7) Adoption date: ${reptile.adoptionDate.format(DateTimeFormatter.ofPattern("d.M.uuuu"))}
+         > |   7) Adoption date: ${reptile.adoptionDate.format(dateFormat)}
          > |   8) Weight (g): ${reptile.weightGrams}
          > |   9) Length (cm): ${reptile.lengthCm}
          > |  10) Diet: ${reptile.diet}

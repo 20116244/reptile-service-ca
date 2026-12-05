@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class UserInputTest {
+class ValidateInputTest {
     @Test
     fun `valid date is parsed`() {
         assertEquals(LocalDate.of(2026, 9, 27), parseDateOrNull("27.9.2026"))
