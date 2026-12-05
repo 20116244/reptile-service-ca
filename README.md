@@ -10,7 +10,7 @@ Built as a college project in software engineering.
 
 - **Add** a reptile with a full care profile
 - **List** reptiles: all of them, or filtered by name, species, size, morphs, diet or health
-- **Search** reptiles by name, species, morphs, diet or health from its own menu. Searches ignore upper/lower case and match part of a word ("clem" finds "Clementine")
+- **Search** reptiles by name, species, morphs, diet or health from its own menu. Keepers can be searched by name from the keeper menu, and each result shows the reptiles they look after. Searches ignore upper/lower case and match part of a word ("clem" finds "Clementine")
 - **Update** a reptile: pick which detail to change from a menu that shows the current values, and press 0 when done
 - **Delete** a reptile, and **restore** it before you exit the app
 - **Archive** reptiles you no longer keep, **unarchive** them, and view them in the archived list
@@ -117,6 +117,7 @@ Each reptile and each keeper also gets an ID number automatically. The app uses 
  6) Remove Keeper from Reptile
  7) List Keepers of a Reptile
  8) List Reptiles of a Keeper
+ 9) Search Keepers by Name
  0) Back to main menu
 ```
 
@@ -159,7 +160,7 @@ When it starts, the app looks for `reptiles.json`, `keepers.json` and `reptileKe
 .\gradlew test      # Windows
 ```
 
-There are 101 unit tests covering the reptile store, the keeper store, the keeper–reptile links, the readable display, and date and number input.
+There are 107 unit tests covering the reptile store, the keeper store, the keeper–reptile links, the readable display, and date and number input.
 
 ---
 

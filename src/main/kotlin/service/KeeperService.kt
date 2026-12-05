@@ -23,6 +23,11 @@ class KeeperService(
 
     fun findKeeperById(id: Int): Keeper? = keepers.find { it.id == id }
 
+    fun searchKeepersByName(text: String): List<Keeper> {
+        if (text.isBlank()) return emptyList()
+        return keepers.filter { it.name.contains(text.trim(), ignoreCase = true) }
+    }
+
     fun updateKeeper(id: Int, updated: Keeper): Boolean {
         val index = keepers.indexOfFirst { it.id == id }
         if (index == -1) return false

@@ -107,4 +107,35 @@ class KeeperServiceTest {
         keeperService.store()
         assertFalse(keeperService.hasUnsavedChanges)
     }
+
+    @Test
+    fun `search by exact keeper name finds the keeper`() {
+        assertEquals(listOf("Ann"), keeperService.searchKeepersByName("Ann").map { it.name })
+    }
+
+    @Test
+    fun `search by keeper name ignores case`() {
+        assertEquals(listOf("Melanie"), keeperService.searchKeepersByName("mElAnIe").map { it.name })
+    }
+
+    @Test
+    fun `search by part of a keeper name finds the keeper`() {
+        assertEquals(listOf("Melanie"), keeperService.searchKeepersByName("mel").map { it.name })
+    }
+
+    @Test
+    fun `search by keeper name ignores spaces around the text`() {
+        assertEquals(listOf("Ann"), keeperService.searchKeepersByName("  Ann  ").map { it.name })
+    }
+
+    @Test
+    fun `search with no matching keeper returns an empty list`() {
+        assertTrue(keeperService.searchKeepersByName("Godzilla").isEmpty())
+    }
+
+    @Test
+    fun `blank keeper search returns an empty list`() {
+        assertTrue(keeperService.searchKeepersByName("").isEmpty())
+        assertTrue(keeperService.searchKeepersByName("   ").isEmpty())
+    }
 }

@@ -122,16 +122,22 @@ fun searchReptiles() {
         else -> println("Invalid Option")
     }
 }
-fun runSearch(prompt: String, label: String, search: (String) -> List<Reptile>) {
+fun <T> runSearch(
+    prompt: String,
+    label: String,
+    itemName: String,
+    search: (String) -> List<T>,
+    printItems: (List<T>) -> Unit
+) {
     val text = readNextLine(prompt)
     if (text.isBlank()) {
         println("No $label entered")
         return
     }
-    printListOrMessage(search(text), "No reptiles found with the $label \"${text.trim()}\"", ::printReptiles)
+    printListOrMessage(search(text), "No $itemName found with the $label \"${text.trim()}\"", printItems)
 }
 fun searchBySpecies() =
-    runSearch("Enter species to search: ", "species", reptileService::searchReptilesBySpecies)
+    runSearch("Enter species to search: ", "species", "reptiles", reptileService::searchReptilesBySpecies, ::printReptiles)
 fun printReptiles(reptiles: List<Reptile>, numbered: Boolean = false) {
     reptiles.forEachIndexed { index, reptile ->
         val prefix = if (numbered) "$index: " else ""
@@ -376,7 +382,7 @@ fun listMenu() {
     }
 }
 fun searchByName() =
-    runSearch("Enter the reptile's name to search: ", "name", reptileService::searchReptilesByName)
+    runSearch("Enter the reptile's name to search: ", "name", "reptiles", reptileService::searchReptilesByName, ::printReptiles)
 fun listActiveReptiles() =
     printListOrMessage(reptileService.getActiveReptiles(), "No active reptiles", ::printReptiles)
 fun listBySize() =
@@ -384,11 +390,11 @@ fun listBySize() =
         reptiles.forEach { println("${formatNumber(it.lengthCm)} cm - ${it.name}") }
     }
 fun searchByMorphs() =
-    runSearch("Enter morph to search: ", "morph", reptileService::searchReptilesByMorphs)
+    runSearch("Enter morph to search: ", "morph", "reptiles", reptileService::searchReptilesByMorphs, ::printReptiles)
 fun searchByDiet() =
-    runSearch("Enter diet to search: ", "diet", reptileService::searchReptilesByDiet)
+    runSearch("Enter diet to search: ", "diet", "reptiles", reptileService::searchReptilesByDiet, ::printReptiles)
 fun searchByHealth() =
-    runSearch("Enter health status to search: ", "health", reptileService::searchReptilesByHealth)
+    runSearch("Enter health status to search: ", "health", "reptiles", reptileService::searchReptilesByHealth, ::printReptiles)
 fun listArchivedReptiles() =
     printListOrMessage(reptileService.getArchivedReptiles(), "No archived reptiles", ::printReptiles)
 fun removeLinksOfDeletedReptiles() {
@@ -412,6 +418,7 @@ fun keeperMenu(): Int {
          > |   6) Remove Keeper from Reptile|
          > |   7) List Keepers of a Reptile |
          > |   8) List Reptiles of a Keeper |
+         > |   9) Search Keepers by Name    |
          > ----------------------------------
          > |   0) Back to main menu         |
          > ----------------------------------
@@ -431,6 +438,7 @@ fun runKeeperMenu() {
             6 -> removeKeeperFromReptile()
             7 -> listKeepersOfReptile()
             8 -> listReptilesOfKeeper()
+            9 -> searchKeepers()
             0 -> return
             else -> println("Invalid Option")
         }
@@ -491,12 +499,22 @@ fun listKeepersOfReptile() {
         keepers.forEach { println("   ${it.display()}") }
     }
 }
+fun reptilesOf(keeper: Keeper): List<Reptile> =
+    reptileKeeperService.getReptileIdsForKeeper(keeper.id).mapNotNull { reptileService.findReptileById(it) }
 fun listReptilesOfKeeper() {
     val keeper = chooseKeeper("Enter the index of the keeper: ") ?: return
-    val reptiles = reptileKeeperService.getReptileIdsForKeeper(keeper.id)
-        .mapNotNull { reptileService.findReptileById(it) }
+    val reptiles = reptilesOf(keeper)
     printListOrMessage(reptiles, "${keeper.name} doesn't look after any reptiles") {
         println("Reptiles looked after by ${keeper.name}:")
         printReptiles(it)
     }
 }
+fun printKeepersWithReptiles(keepers: List<Keeper>) {
+    keepers.forEach { keeper ->
+        println(keeper.display())
+        val reptileNames = reptilesOf(keeper).joinToString(", ") { it.name }
+        if (reptileNames.isNotEmpty()) println("   Looks after: $reptileNames")
+    }
+}
+fun searchKeepers() =
+    runSearch("Enter the keeper's name to search: ", "name", "keepers", keeperService::searchKeepersByName, ::printKeepersWithReptiles)
