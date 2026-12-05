@@ -53,7 +53,7 @@ data class Reptile (
     /**
      * Builds a short readable card of the reptile for the menus.
      *
-     * Archived reptiles are marked with `ARCHIVED`.
+     * Archived reptiles are marked with `ARCHIVED`.v
      *
      * @return The reptile's details spread over several lines.
      */
