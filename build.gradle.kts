@@ -1,5 +1,7 @@
 plugins {
     kotlin("jvm") version "2.2.20"
+    id("org.jetbrains.dokka") version "2.2.0"
+    application
 }
 
 group = "ie.setu"
@@ -15,6 +17,7 @@ dependencies {
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.3")
     implementation("org.slf4j:slf4j-simple:2.0.16")
     testImplementation(kotlin("test"))
+    implementation("org.jetbrains.dokka:dokka-gradle-plugin:2.2.0")
 }
 
 tasks.test {
