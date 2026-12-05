@@ -1,5 +1,7 @@
 package service
 
+import model.Keeper
+import model.Reptile
 import model.ReptileKeeper
 import persistence.Serializer
 
@@ -34,6 +36,16 @@ class ReptileKeeperService(private val serializer: Serializer<ReptileKeeper>) {
 
     fun removeLinksForReptilesNotIn(reptileIds: List<Int>) {
         if (links.removeIf { it.reptileId !in reptileIds }) hasUnsavedChanges = true
+    }
+
+    fun getReptilesWithoutKeeper(reptiles: List<Reptile>): List<Reptile> =
+        reptiles.filter { reptile -> links.none { it.reptileId == reptile.id } }
+
+    fun countReptilesPerKeeper(keepers: List<Keeper>, reptiles: List<Reptile>): List<Pair<Keeper, Int>> {
+        val reptileIds = reptiles.map { it.id }
+        return keepers
+            .map { keeper -> keeper to links.count { it.keeperId == keeper.id && it.reptileId in reptileIds } }
+            .sortedByDescending { it.second }
     }
 
     fun load() {

@@ -17,6 +17,7 @@ Built as a college project in software engineering.
 - **Numbered lists:** Update, Delete, Archive, Unarchive and Restore show the reptiles with their numbers before asking which one, and the numbers are the same in every menu
 - **Readable display:** each reptile is shown as a short card instead of raw data, with the names of its keepers
 - **Keepers:** add, list, update and delete the people who look after your reptiles (name and phone number). When updating, press Enter to keep the current value
+- **Reports:** an overview (active and archived reptiles, keepers, reptiles without a keeper), the list of reptiles without a keeper, and how many reptiles each keeper looks after, most first
 - **Many-to-many links:** a reptile can have several keepers and a keeper can look after several reptiles. Assign or remove a keeper, and list the keepers of a reptile or the reptiles of a keeper. Deleting a keeper also removes their links, and a deleted reptile's links are removed when you exit (restore it before then to keep its keepers)
 - **Safe input:** a wrong date (like `31.2.2026` or `27/09/2026`) asks again instead of crashing, numbers outside their range (friendliness 0–10, humidity 0–100%, no negative age, weight, length or terrarium size) are asked again, a keeper needs a name and a phone number made of digits, and a blank search tells you nothing was entered
 - **Save and load** reptiles, keepers and their links to and from JSON files (`reptiles.json`, `keepers.json`, `reptileKeepers.json`). Both confirm when they work, and Load warns you before replacing unsaved changes
@@ -76,6 +77,7 @@ Each reptile and each keeper also gets an ID number automatically. The app uses 
  |   9) Restore a Reptile Profile |
  |  10) Unarchive a Reptile       |
  |  11) Manage Keepers            |
+ |  12) Reports                   |
  ----------------------------------
  |   0) Exit                      |
  ----------------------------------
@@ -121,6 +123,15 @@ Each reptile and each keeper also gets an ID number automatically. The app uses 
  0) Back to main menu
 ```
 
+### Reports submenu
+
+```
+ 1) Overview
+ 2) Reptiles without a keeper
+ 3) Reptiles per keeper
+ 0) Back to main menu
+```
+
 ### Example output
 
 ```
@@ -160,7 +171,7 @@ When it starts, the app looks for `reptiles.json`, `keepers.json` and `reptileKe
 .\gradlew test      # Windows
 ```
 
-There are 107 unit tests covering the reptile store, the keeper store, the keeper–reptile links, the readable display, and date and number input.
+There are 112 unit tests covering the reptile store, the keeper store, the keeper–reptile links and reports, the readable display, and date and number input.
 
 ---
 

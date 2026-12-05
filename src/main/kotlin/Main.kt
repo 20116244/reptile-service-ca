@@ -52,6 +52,7 @@ fun mainMenu(): Int {
          > |   9) Restore a Reptile Profile |
          > |  10) Unarchive a Reptile       |
          > |  11) Manage Keepers            |
+         > |  12) Reports                   |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -74,6 +75,7 @@ fun runMenu (){
             9 -> restoreReptileProfile()
             10 -> unarchiveReptileInfo()
             11 -> runKeeperMenu()
+            12 -> reportsMenu()
             0 -> {
                 if (loadFailed) {
                     println("Reptiles were not loaded, so they were not saved (to protect your file)")
@@ -518,3 +520,48 @@ fun printKeepersWithReptiles(keepers: List<Keeper>) {
 }
 fun searchKeepers() =
     runSearch("Enter the keeper's name to search: ", "name", "keepers", keeperService::searchKeepersByName, ::printKeepersWithReptiles)
+fun reportsMenu() {
+    print("""
+         > ----------------------------------
+         > |        REPORTS MENU            |
+         > ----------------------------------
+         > |   1) Overview                  |
+         > |   2) Reptiles without a keeper |
+         > |   3) Reptiles per keeper       |
+         > ----------------------------------
+         > |   0) Back to main menu         |
+         > ----------------------------------
+         > """.trimMargin(">"))
+
+    when (readNextInt("==>> ")) {
+        1 -> overviewReport()
+        2 -> reptilesWithoutKeeperReport()
+        3 -> reptilesPerKeeperReport()
+        0 -> return
+        else -> println("Invalid Option")
+    }
+}
+fun overviewReport() {
+    val active = reptileService.getActiveReptiles()
+    println("Active reptiles: ${active.size}")
+    println("Archived reptiles: ${reptileService.getArchivedReptiles().size}")
+    println("Keepers: ${keeperService.getKeepers().size}")
+    println("Reptiles without a keeper: ${reptileKeeperService.getReptilesWithoutKeeper(active).size}")
+}
+fun reptilesWithoutKeeperReport() {
+    val active = reptileService.getActiveReptiles()
+    val emptyMessage = if (active.isEmpty()) "No active reptiles" else "Every reptile has a keeper"
+    printListOrMessage(reptileKeeperService.getReptilesWithoutKeeper(active), emptyMessage) { reptiles ->
+        println("Reptiles without a keeper:")
+        reptiles.forEach { println("   ${it.name} (${it.scientificName})") }
+    }
+}
+fun reptilesPerKeeperReport() {
+    val counts = reptileKeeperService.countReptilesPerKeeper(keeperService.getKeepers(), reptileService.getActiveReptiles())
+    printListOrMessage(counts, "No keepers") { rows ->
+        rows.forEach { (keeper, count) ->
+            val word = if (count == 1) "reptile" else "reptiles"
+            println("${keeper.display()}: $count $word")
+        }
+    }
+}
