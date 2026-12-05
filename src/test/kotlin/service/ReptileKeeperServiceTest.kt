@@ -92,4 +92,27 @@ class ReptileKeeperServiceTest {
         links.store()
         assertFalse(links.hasUnsavedChanges)
     }
+
+    @Test
+    fun `links of reptiles that no longer exist are removed`() {
+        links.linkKeeperToReptile(1, 10)
+        links.linkKeeperToReptile(2, 10)
+        links.linkKeeperToReptile(3, 20)
+
+        links.removeLinksForReptilesNotIn(listOf(1, 3))
+
+        assertEquals(listOf(1), links.getReptileIdsForKeeper(10))
+        assertEquals(listOf(3), links.getReptileIdsForKeeper(20))
+    }
+
+    @Test
+    fun `links are kept when all reptiles still exist`() {
+        links.linkKeeperToReptile(1, 10)
+        links.store()
+
+        links.removeLinksForReptilesNotIn(listOf(1))
+
+        assertEquals(listOf(10), links.getKeeperIdsForReptile(1))
+        assertFalse(links.hasUnsavedChanges)
+    }
 }

@@ -21,6 +21,15 @@ fun readNextLine(prompt: String = ""): String {
     print(prompt)
     return readln()
 }
+fun readValidLine(prompt: String, errorMessage: String, isValid: (String) -> Boolean): String {
+    while (true) {
+        val text = readNextLine(prompt)
+        if (isValid(text)) {
+            return text.trim()
+        }
+        println(errorMessage)
+    }
+}
 fun readNextDouble(prompt: String = "", min: Double = -Double.MAX_VALUE, max: Double = Double.MAX_VALUE): Double {
     while (true) {
         print(prompt)

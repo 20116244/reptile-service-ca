@@ -3,7 +3,9 @@ package utils
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ValidateInputTest {
     @Test
@@ -90,5 +92,33 @@ class ValidateInputTest {
     @Test
     fun `humidity over 100 is rejected`() {
         assertNull(parseDoubleInRange("120", 0.0, 100.0))
+    }
+
+    @Test
+    fun `keeper name with text is valid`() {
+        assertTrue(isValidName("Melanie"))
+    }
+
+    @Test
+    fun `blank keeper name is rejected`() {
+        assertFalse(isValidName(""))
+        assertFalse(isValidName("   "))
+    }
+
+    @Test
+    fun `phone with digits and spaces is valid`() {
+        assertTrue(isValidPhone("087 123 4567"))
+        assertTrue(isValidPhone("0871234567"))
+    }
+
+    @Test
+    fun `phone with letters is rejected`() {
+        assertFalse(isValidPhone("087abc"))
+    }
+
+    @Test
+    fun `blank phone is rejected`() {
+        assertFalse(isValidPhone(""))
+        assertFalse(isValidPhone("   "))
     }
 }

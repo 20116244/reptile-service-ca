@@ -14,3 +14,10 @@ fun parseDoubleInRange(text: String, min: Double = -Double.MAX_VALUE, max: Doubl
 
 fun parseDateOrNull(text: String): LocalDate? =
     runCatching { LocalDate.parse(text.trim(), dateFormat) }.getOrNull()
+
+fun isValidName(text: String): Boolean = text.isNotBlank()
+
+fun isValidPhone(text: String): Boolean {
+    val phone = text.trim()
+    return phone.any { it.isDigit() } && phone.all { it.isDigit() || it == ' ' }
+}
