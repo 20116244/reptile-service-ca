@@ -16,9 +16,9 @@ Built as a college project in software engineering.
 - **Archive** reptiles you no longer keep, **unarchive** them, and view them in the archived list
 - **Numbered lists:** Update, Delete, Archive, Unarchive and Restore show the reptiles with their numbers before asking which one, and the numbers are the same in every menu
 - **Readable display:** each reptile is shown as a short card instead of raw data, with the names of its keepers
-- **Keepers:** add, list, update and delete the people who look after your reptiles (name and phone number)
-- **Many-to-many links:** a reptile can have several keepers and a keeper can look after several reptiles. Assign or remove a keeper, and list the keepers of a reptile or the reptiles of a keeper. Deleting a keeper also removes their links
-- **Safe input:** a wrong date (like `31.2.2026` or `27/09/2026`) asks again instead of crashing, numbers outside their range (friendliness 0–10, humidity 0–100%, no negative age, weight, length or terrarium size) are asked again, and a blank search tells you nothing was entered
+- **Keepers:** add, list, update and delete the people who look after your reptiles (name and phone number). When updating, press Enter to keep the current value
+- **Many-to-many links:** a reptile can have several keepers and a keeper can look after several reptiles. Assign or remove a keeper, and list the keepers of a reptile or the reptiles of a keeper. Deleting a keeper also removes their links, and a deleted reptile's links are removed when you exit (restore it before then to keep its keepers)
+- **Safe input:** a wrong date (like `31.2.2026` or `27/09/2026`) asks again instead of crashing, numbers outside their range (friendliness 0–10, humidity 0–100%, no negative age, weight, length or terrarium size) are asked again, a keeper needs a name and a phone number made of digits, and a blank search tells you nothing was entered
 - **Save and load** reptiles, keepers and their links to and from JSON files (`reptiles.json`, `keepers.json`, `reptileKeepers.json`). Both confirm when they work, and Load warns you before replacing unsaved changes
 - **Safe exit:** data is saved automatically when you quit. If loading failed at startup, the app does **not** save, so your existing file can't be overwritten with an empty list
 - **Logging** with [kotlin-logging](https://github.com/oshai/kotlin-logging)
@@ -158,7 +158,7 @@ When it starts, the app looks for `reptiles.json`, `keepers.json` and `reptileKe
 .\gradlew test      # Windows
 ```
 
-There are 90 unit tests covering the reptile store, the keeper store, the keeper–reptile links, the readable display, and date and number input.
+There are 97 unit tests covering the reptile store, the keeper store, the keeper–reptile links, the readable display, and date and number input.
 
 ---
 
@@ -192,7 +192,7 @@ src/
     │   ├── ReptileKeeperServiceTest.kt # Keeper–reptile link tests
     │   └── FakeSerializer.kt    # In-memory save/load used by the tests
     └── utils/
-        └── ValidateInputTest.kt # Date and number input tests
+        └── ValidateInputTest.kt # Date, number, name and phone input tests
 ```
 
 ---

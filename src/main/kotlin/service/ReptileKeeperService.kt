@@ -32,6 +32,10 @@ class ReptileKeeperService(private val serializer: Serializer<ReptileKeeper>) {
         if (links.removeIf { it.keeperId == keeperId }) hasUnsavedChanges = true
     }
 
+    fun removeLinksForReptilesNotIn(reptileIds: List<Int>) {
+        if (links.removeIf { it.reptileId !in reptileIds }) hasUnsavedChanges = true
+    }
+
     fun load() {
         val loaded = serializer.read()
         links.clear()

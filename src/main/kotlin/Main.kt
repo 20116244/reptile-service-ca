@@ -4,6 +4,9 @@ import model.Reptile
 import model.ReptileKeeper
 import utils.readNextInt
 import utils.readNextLine
+import utils.readValidLine
+import utils.isValidName
+import utils.isValidPhone
 import utils.readNextDouble
 import utils.readNextBoolean
 import utils.readNextDate
@@ -14,9 +17,10 @@ import service.ReptileNote
 import persistance.JSONSerializer
 import io.github.oshai.kotlinlogging.KotlinLogging
 
+private val reptilesFile = File("reptiles.json")
 private val keepersFile = File("keepers.json")
 private val reptileKeepersFile = File("reptileKeepers.json")
-private val reptileNote = ReptileNote(JSONSerializer(File("reptiles.json"), Reptile::class.java))
+private val reptileNote = ReptileNote(JSONSerializer(reptilesFile, Reptile::class.java))
 private val keeperService = KeeperService(JSONSerializer(keepersFile, Keeper::class.java))
 private val reptileKeeperService = ReptileKeeperService(JSONSerializer(reptileKeepersFile, ReptileKeeper::class.java))
 private var loadFailed = false
@@ -24,8 +28,8 @@ private val logger = KotlinLogging.logger {}
 
 fun main(){
     logger.info { " Reptile Database Starting " }
-    if (File("reptiles.json").exists()){
-        loadFailed =!loadReptileProfile()
+    if (reptilesFile.exists() || keepersFile.exists()) {
+        loadFailed = !loadReptileProfile()
     }
     runMenu()
     logger.info { " Reptile Database Exiting " }
@@ -73,6 +77,7 @@ fun runMenu (){
                 if (loadFailed) {
                     println("Notes were not loaded, so they were not saved (to protect your file)")
                 } else {
+                    removeLinksOfDeletedReptiles()
                     saveReptileInfos()
                 }
                 logger.info { "Exiting App" }
@@ -161,7 +166,12 @@ fun archiveReptileInfo() {
         println("Not found")
 }
 fun unarchiveReptileInfo() {
-    printReptiles(reptileNote.getArchivedReptiles(), numbered = true)
+    val archived = reptileNote.getArchivedReptiles()
+    if (archived.isEmpty()) {
+        println("No archived reptiles")
+        return
+    }
+    printReptiles(archived, numbered = true)
     val id = readNextInt("Enter the index of the reptile to unarchive: ")
     if (reptileNote.unarchiveReptile(id))
         println("Unarchived")
@@ -179,8 +189,12 @@ fun loadFromMenu() {
     }
 }
 fun loadReptileProfile(): Boolean {
+    if (!reptilesFile.exists() && !keepersFile.exists()) {
+        println("No saved files found")
+        return false
+    }
     try {
-        reptileNote.load()
+        if (reptilesFile.exists()) reptileNote.load()
         if (keepersFile.exists()) keeperService.load()
         if (reptileKeepersFile.exists()) reptileKeeperService.load()
         val count = reptileNote.getActiveReptiles().size + reptileNote.getArchivedReptiles().size
@@ -386,6 +400,10 @@ fun listArchivedReptiles() {
         printReptiles(results)
     }
 }
+fun removeLinksOfDeletedReptiles() {
+    val reptileIds = (reptileNote.getActiveReptiles() + reptileNote.getArchivedReptiles()).map { it.id }
+    reptileKeeperService.removeLinksForReptilesNotIn(reptileIds)
+}
 fun hasUnsavedChanges(): Boolean =
     reptileNote.hasUnsavedChanges || keeperService.hasUnsavedChanges || reptileKeeperService.hasUnsavedChanges
 fun keepersOf(reptile: Reptile): List<Keeper> =
@@ -428,8 +446,8 @@ fun runKeeperMenu() {
     } while (true)
 }
 fun addKeeper() {
-    val name = readNextLine("Keeper name: ")
-    val phone = readNextLine("Phone: ")
+    val name = readValidLine("Keeper name: ", "Name can't be blank.", ::isValidName)
+    val phone = readValidLine("Phone: ", "Please enter a phone number using digits (spaces allowed).", ::isValidPhone)
     keeperService.addKeeper(Keeper(name = name, phone = phone))
     println("Keeper added.")
 }
@@ -456,8 +474,15 @@ fun chooseReptile(prompt: String): Reptile? {
 }
 fun updateKeeper() {
     val keeper = chooseKeeper("Enter the index of the keeper to update: ") ?: return
-    val name = readNextLine("New name: ")
-    val phone = readNextLine("New phone: ")
+    val name = readNextLine("New name (Enter to keep ${keeper.name}): ").trim().ifBlank { keeper.name }
+    val phone = readValidLine(
+        "New phone (Enter to keep ${keeper.phone}): ",
+        "Please enter a phone number using digits (spaces allowed), or press Enter to keep it."
+    ) { it.isBlank() || isValidPhone(it) }.ifBlank { keeper.phone }
+    if (name == keeper.name && phone == keeper.phone) {
+        println("No changes made")
+        return
+    }
     keeperService.updateKeeper(keeper.id, Keeper(name = name, phone = phone))
     println("Updated")
 }
