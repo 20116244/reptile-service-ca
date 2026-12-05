@@ -1,9 +1,9 @@
 package service
 
 import model.Reptile
-import persistance.Serializer
+import persistence.Serializer
 
-class ReptileNote(private val serializer: Serializer<Reptile>) {
+class ReptileService(private val serializer: Serializer<Reptile>) {
     private val reptiles = ArrayList<Reptile>()
     private val deletedReptiles = ArrayList<Reptile>()
     private var lastId = 0

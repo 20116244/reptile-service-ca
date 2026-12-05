@@ -1,7 +1,7 @@
 package service
 
 import model.Keeper
-import persistance.Serializer
+import persistence.Serializer
 
 class KeeperService(private val serializer: Serializer<Keeper>) {
     private val keepers = ArrayList<Keeper>()

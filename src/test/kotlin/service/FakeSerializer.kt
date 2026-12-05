@@ -1,6 +1,6 @@
 package service
 
-import persistance.Serializer
+import persistence.Serializer
 
 class FakeSerializer<T> : Serializer<T> {
     var saved: List<T> = emptyList()
