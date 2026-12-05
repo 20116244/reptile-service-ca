@@ -94,3 +94,24 @@ jobs:
         with:
           name: KDoc Documentation Site
           path: build/dokka/html
+
+      - name: Upload KDoc site for GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/dokka/html
+
+  deploy-docs:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: documentation
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy KDoc site to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
