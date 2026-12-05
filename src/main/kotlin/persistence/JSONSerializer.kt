@@ -12,10 +12,15 @@ import java.io.File
  * @property type The class of the items, used by Jackson to rebuild them when loading.
  * @constructor Creates a JSON serializer for the given [file] and item [type].
  */
-class JSONSerializer<T>(private val file: File, private val type: Class<T>) : Serializer<T> {
-    private val mapper = JsonMapper.builder()
-        .addModule(kotlinModule())
-        .build()
+class JSONSerializer<T>(
+    private val file: File,
+    private val type: Class<T>,
+) : Serializer<T> {
+    private val mapper =
+        JsonMapper
+            .builder()
+            .addModule(kotlinModule())
+            .build()
 
     /**
      * Writes the [items] to the file as nicely formatted JSON.

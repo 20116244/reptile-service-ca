@@ -13,7 +13,9 @@ import persistence.Serializer
  * @property serializer A serializer instance for reading and writing the links.
  * @constructor Initializes the ReptileKeeperService with the specified [serializer].
  */
-class ReptileKeeperService(private val serializer: Serializer<ReptileKeeper>) {
+class ReptileKeeperService(
+    private val serializer: Serializer<ReptileKeeper>,
+) {
     private val links = ArrayList<ReptileKeeper>()
 
     /**
@@ -29,7 +31,10 @@ class ReptileKeeperService(private val serializer: Serializer<ReptileKeeper>) {
      * @param keeperId The ID of the keeper.
      * @return `true` if the link was added, `false` if it already existed.
      */
-    fun linkKeeperToReptile(reptileId: Int, keeperId: Int): Boolean {
+    fun linkKeeperToReptile(
+        reptileId: Int,
+        keeperId: Int,
+    ): Boolean {
         if (links.any { it.reptileId == reptileId && it.keeperId == keeperId }) return false
         links.add(ReptileKeeper(reptileId, keeperId))
         hasUnsavedChanges = true
@@ -43,7 +48,10 @@ class ReptileKeeperService(private val serializer: Serializer<ReptileKeeper>) {
      * @param keeperId The ID of the keeper.
      * @return `true` if the link was removed, `false` if it did not exist.
      */
-    fun unlinkKeeperFromReptile(reptileId: Int, keeperId: Int): Boolean {
+    fun unlinkKeeperFromReptile(
+        reptileId: Int,
+        keeperId: Int,
+    ): Boolean {
         val removed = links.removeIf { it.reptileId == reptileId && it.keeperId == keeperId }
         if (removed) hasUnsavedChanges = true
         return removed
@@ -55,8 +63,7 @@ class ReptileKeeperService(private val serializer: Serializer<ReptileKeeper>) {
      * @param reptileId The ID of the reptile.
      * @return The IDs of its keepers.
      */
-    fun getKeeperIdsForReptile(reptileId: Int): List<Int> =
-        links.filter { it.reptileId == reptileId }.map { it.keeperId }
+    fun getKeeperIdsForReptile(reptileId: Int): List<Int> = links.filter { it.reptileId == reptileId }.map { it.keeperId }
 
     /**
      * Gets the IDs of all the reptiles a keeper looks after.
@@ -64,8 +71,7 @@ class ReptileKeeperService(private val serializer: Serializer<ReptileKeeper>) {
      * @param keeperId The ID of the keeper.
      * @return The IDs of their reptiles.
      */
-    fun getReptileIdsForKeeper(keeperId: Int): List<Int> =
-        links.filter { it.keeperId == keeperId }.map { it.reptileId }
+    fun getReptileIdsForKeeper(keeperId: Int): List<Int> = links.filter { it.keeperId == keeperId }.map { it.reptileId }
 
     /**
      * Removes every link of a keeper, used when the keeper is deleted.
@@ -101,7 +107,10 @@ class ReptileKeeperService(private val serializer: Serializer<ReptileKeeper>) {
      * @param reptiles The reptiles to count, other reptiles are ignored.
      * @return Each keeper with their number of reptiles, the keeper with the most first.
      */
-    fun countReptilesPerKeeper(keepers: List<Keeper>, reptiles: List<Reptile>): List<Pair<Keeper, Int>> {
+    fun countReptilesPerKeeper(
+        keepers: List<Keeper>,
+        reptiles: List<Reptile>,
+    ): List<Pair<Keeper, Int>> {
         val reptileIds = reptiles.map { it.id }
         return keepers
             .map { keeper -> keeper to links.count { it.keeperId == keeper.id && it.reptileId in reptileIds } }

@@ -11,15 +11,18 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ReptileServiceTest {
-
     private class BrokenSerializer : Serializer<Reptile> {
         override fun write(items: List<Reptile>) {}
+
         override fun read(): List<Reptile> = throw IllegalStateException("broken file")
     }
 
     private lateinit var reptileService: ReptileService
 
-    private fun reptile(name: String, species: String) = Reptile(
+    private fun reptile(
+        name: String,
+        species: String,
+    ) = Reptile(
         scientificName = "Test",
         name = name,
         species = species,
@@ -36,7 +39,7 @@ class ReptileServiceTest {
         habitat = "Desert",
         hotSideTempC = 31.0,
         coolSideTempC = 24.0,
-        humidityPercent = 40.0
+        humidityPercent = 40.0,
     )
 
     @BeforeTest

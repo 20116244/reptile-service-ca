@@ -12,6 +12,7 @@ interface Serializer<T> {
      * @param items The items to save.
      */
     fun write(items: List<T>)
+
     /**
      * Loads the saved items.
      *

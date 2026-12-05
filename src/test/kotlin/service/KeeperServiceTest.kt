@@ -9,7 +9,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KeeperServiceTest {
-
     private lateinit var serializer: FakeSerializer<Keeper>
     private lateinit var links: ReptileKeeperService
     private lateinit var keeperService: KeeperService

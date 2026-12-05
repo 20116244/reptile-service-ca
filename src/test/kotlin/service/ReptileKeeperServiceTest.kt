@@ -11,11 +11,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ReptileKeeperServiceTest {
-
     private lateinit var serializer: FakeSerializer<ReptileKeeper>
     private lateinit var links: ReptileKeeperService
 
-    private fun reptile(id: Int, name: String) = Reptile(
+    private fun reptile(
+        id: Int,
+        name: String,
+    ) = Reptile(
         id = id,
         scientificName = "Test",
         name = name,
@@ -33,7 +35,7 @@ class ReptileKeeperServiceTest {
         habitat = "Desert",
         hotSideTempC = 31.0,
         coolSideTempC = 24.0,
-        humidityPercent = 40.0
+        humidityPercent = 40.0,
     )
 
     private val clementine = reptile(1, "Clementine")

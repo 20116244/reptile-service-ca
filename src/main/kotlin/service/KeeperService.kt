@@ -13,7 +13,7 @@ import persistence.Serializer
  */
 class KeeperService(
     private val serializer: Serializer<Keeper>,
-    private val links: ReptileKeeperService
+    private val links: ReptileKeeperService,
 ) {
     private val keepers = ArrayList<Keeper>()
     private var lastId = 0
@@ -68,7 +68,10 @@ class KeeperService(
      * @param updated The new details of the keeper.
      * @return `true` if the keeper was updated, `false` if no keeper has this ID.
      */
-    fun updateKeeper(id: Int, updated: Keeper): Boolean {
+    fun updateKeeper(
+        id: Int,
+        updated: Keeper,
+    ): Boolean {
         val index = keepers.indexOfFirst { it.id == id }
         if (index == -1) return false
         updated.id = id
