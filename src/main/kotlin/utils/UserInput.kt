@@ -2,6 +2,14 @@ package utils
 
 import java.time.LocalDate
 
+/**
+ * Asks the user for a whole number until they enter a valid one between [min] and [max].
+ *
+ * @param prompt The text shown before the input.
+ * @param min The smallest number allowed.
+ * @param max The biggest number allowed.
+ * @return The number entered by the user.
+ */
 fun readNextInt(prompt: String = "", min: Int = Int.MIN_VALUE, max: Int = Int.MAX_VALUE): Int {
     while (true){
         print(prompt)
@@ -17,10 +25,24 @@ fun readNextInt(prompt: String = "", min: Int = Int.MIN_VALUE, max: Int = Int.MA
     }
 }
 
+/**
+ * Asks the user for a line of text.
+ *
+ * @param prompt The text shown before the input.
+ * @return The text entered by the user.
+ */
 fun readNextLine(prompt: String = ""): String {
     print(prompt)
     return readln()
 }
+/**
+ * Asks the user for a line of text until [isValid] accepts it.
+ *
+ * @param prompt The text shown before the input.
+ * @param errorMessage The message shown when the text is not valid.
+ * @param isValid The check the text must pass, for example [isValidPhone].
+ * @return The valid text, without spaces at the start or end.
+ */
 fun readValidLine(prompt: String, errorMessage: String, isValid: (String) -> Boolean): String {
     while (true) {
         val text = readNextLine(prompt)
@@ -30,6 +52,14 @@ fun readValidLine(prompt: String, errorMessage: String, isValid: (String) -> Boo
         println(errorMessage)
     }
 }
+/**
+ * Asks the user for a decimal number until they enter a valid one between [min] and [max].
+ *
+ * @param prompt The text shown before the input.
+ * @param min The smallest number allowed.
+ * @param max The biggest number allowed.
+ * @return The number entered by the user.
+ */
 fun readNextDouble(prompt: String = "", min: Double = -Double.MAX_VALUE, max: Double = Double.MAX_VALUE): Double {
     while (true) {
         print(prompt)
@@ -46,6 +76,12 @@ fun readNextDouble(prompt: String = "", min: Double = -Double.MAX_VALUE, max: Do
         }
     }
 }
+/**
+ * Asks the user a yes or no question.
+ *
+ * @param prompt The text shown before the input.
+ * @return `true` if the user enters y, yes or true, `false` for anything else.
+ */
 fun readNextBoolean(prompt: String = ""): Boolean {
     print(prompt)
     return when (readlnOrNull()?.lowercase()) {
@@ -54,6 +90,12 @@ fun readNextBoolean(prompt: String = ""): Boolean {
     }
 }
 
+/**
+ * Asks the user for a date until they enter a valid one as day.month.year.
+ *
+ * @param prompt The text shown before the input.
+ * @return The date entered by the user.
+ */
 fun readNextDate(prompt: String = ""): LocalDate {
     while (true) {
         print(prompt)
