@@ -1,5 +1,7 @@
 # 🦎 Reptile Database App
 
+[![CI](https://github.com/20116244/reptile-service-ca/actions/workflows/build-test-report.yml/badge.svg)](https://github.com/20116244/reptile-service-ca/actions/workflows/build-test-report.yml)
+
 A console app written in **Kotlin** for keeping track of your reptiles: their identity, morphs, health, diet, the terrarium setup each one needs, and the keepers who look after them.
 
 Built as a college project in software engineering.
@@ -162,6 +164,15 @@ cd reptile-service-ca
 
 Open the project in IntelliJ IDEA and run `main()` in `src/main/kotlin/Main.kt`.
 
+Or build the jar and run it from a terminal. The jar includes all its dependencies, so it runs on its own:
+
+```bash
+./gradlew build
+java -jar build/libs/finalProject-4.0.jar
+```
+
+You can also download the ready-made jar from the latest run on the [Actions tab](https://github.com/20116244/reptile-service-ca/actions) (artifact **Jar with Dependencies**).
+
 When it starts, the app looks for `reptiles.json`, `keepers.json` and `reptileKeepers.json` in the working directory and loads them if they're there.
 
 ### Run the tests
@@ -173,11 +184,40 @@ When it starts, the app looks for `reptiles.json`, `keepers.json` and `reptileKe
 
 There are 112 unit tests covering the reptile store, the keeper store, the keeper–reptile links and reports, the readable display, and date and number input.
 
+### Other Gradle tasks
+
+| Task | What it does | Output |
+|---|---|---|
+| `./gradlew test` | Runs the tests, then makes the JaCoCo coverage report | `build/reports/jacoco/test/html/index.html` |
+| `./gradlew ktlintCheck` | Checks the code style with ktlint (also part of `build`) | `build/reports/ktlint/` |
+| `./gradlew ktlintFormat` | Fixes the code style automatically | |
+| `./gradlew dokkaGenerateHtml` | Builds the documentation website from the KDoc comments | `build/dokka/html/index.html` |
+| `./gradlew build` | Compiles, checks the style, runs the tests and builds the jar | `build/libs/finalProject-4.0.jar` |
+
+---
+
+## ⚙️ Continuous integration
+
+Every push and pull request to `main` runs the GitHub Actions workflow in `.github/workflows/build-test-report.yml`, using Java 21. It has three jobs, each one starting when the previous one passes:
+
+1. **build**: compiles the app, checks the code style with ktlint and builds the jar
+2. **test**: runs all the unit tests and makes the coverage report
+3. **documentation**: generates the KDoc documentation website with Dokka
+
+Each job uploads its result, which you can download from the run's page on the [Actions tab](https://github.com/20116244/reptile-service-ca/actions):
+
+- **Jar with Dependencies**: the app, ready to run with `java -jar`
+- **Test report**: the results of every test
+- **Code Coverage report**: the JaCoCo report, showing which code the tests cover
+- **KDoc Documentation Site**: the documentation website (open `index.html`)
+
 ---
 
 ## 🗂️ Project structure
 
 ```
+.github/workflows/
+└── build-test-report.yml       # CI: build, test and documentation jobs
 src/
 └── main/kotlin/
     ├── Main.kt                  # Entry point, menus, user input
@@ -217,8 +257,24 @@ src/
 - [Jackson](https://github.com/FasterXML/jackson) for JSON storage
 - [JUnit 5](https://junit.org/junit5/) for testing
 - Gradle (Kotlin DSL)
+- [JaCoCo](https://www.jacoco.org/jacoco/) for test coverage reports
+- [ktlint](https://pinterest.github.io/ktlint/) for code style checks
+- KDoc and [Dokka](https://github.com/Kotlin/dokka) for the documentation website
+- [GitHub Actions](https://docs.github.com/en/actions) for continuous integration
 
 ---
+
+## 🆕 What's new in V4
+
+- New **Reports** menu (option 12): overview, reptiles without a keeper, and reptiles per keeper
+- **Search keepers by name** from the keeper menu, with the reptiles each one looks after
+- Keeper input is checked: a keeper needs a name and a phone number made of digits
+- Cleaner code: input reading and checking split into separate files, repeated menu code removed, and the old "note" names replaced (`ReptileNote` is now `ReptileService`)
+- **KDoc** comments on every class and function, with a **Dokka** documentation website
+- **ktlint** code style checks and **JaCoCo** coverage reports
+- The jar now includes all its dependencies, so it runs on its own
+- **GitHub Actions** builds, tests and documents the app on every push and pull request
+- Unit tests went from 90 to 112
 
 ## 🆕 What's new in V3
 
