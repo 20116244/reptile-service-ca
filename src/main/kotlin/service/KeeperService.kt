@@ -3,7 +3,10 @@ package service
 import model.Keeper
 import persistence.Serializer
 
-class KeeperService(private val serializer: Serializer<Keeper>) {
+class KeeperService(
+    private val serializer: Serializer<Keeper>,
+    private val links: ReptileKeeperService
+) {
     private val keepers = ArrayList<Keeper>()
     private var lastId = 0
 
@@ -31,7 +34,10 @@ class KeeperService(private val serializer: Serializer<Keeper>) {
 
     fun deleteKeeper(id: Int): Boolean {
         val removed = keepers.removeIf { it.id == id }
-        if (removed) hasUnsavedChanges = true
+        if (removed) {
+            hasUnsavedChanges = true
+            links.removeLinksForKeeper(id)
+        }
         return removed
     }
 

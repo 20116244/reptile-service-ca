@@ -394,4 +394,16 @@ class ReptileServiceTest {
         assertEquals(1, reptileService.getArchivedReptiles().size)
         assertEquals("Clementine", reptileService.getArchivedReptiles()[0].name)
     }
+
+    @Test
+    fun `all reptiles includes active and archived ones`() {
+        reptileService.archiveReptile(0)
+        assertEquals(listOf("Clementine", "Luna", "Lucky"), reptileService.getAllReptiles().map { it.name })
+    }
+
+    @Test
+    fun `all reptiles leaves out deleted ones`() {
+        reptileService.deleteReptile(0)
+        assertEquals(listOf("Luna", "Lucky"), reptileService.getAllReptiles().map { it.name })
+    }
 }

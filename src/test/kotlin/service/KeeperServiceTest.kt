@@ -11,12 +11,14 @@ import kotlin.test.assertTrue
 class KeeperServiceTest {
 
     private lateinit var serializer: FakeSerializer<Keeper>
+    private lateinit var links: ReptileKeeperService
     private lateinit var keeperService: KeeperService
 
     @BeforeTest
     fun setup() {
         serializer = FakeSerializer()
-        keeperService = KeeperService(serializer)
+        links = ReptileKeeperService(FakeSerializer())
+        keeperService = KeeperService(serializer, links)
         keeperService.addKeeper(Keeper(name = "Melanie", phone = "0871234567"))
         keeperService.addKeeper(Keeper(name = "Ann", phone = "0857654321"))
     }
@@ -56,6 +58,27 @@ class KeeperServiceTest {
     }
 
     @Test
+    fun `deleting a keeper also removes their links to reptiles`() {
+        links.linkKeeperToReptile(reptileId = 1, keeperId = 1)
+        links.linkKeeperToReptile(reptileId = 2, keeperId = 1)
+        links.linkKeeperToReptile(reptileId = 1, keeperId = 2)
+
+        keeperService.deleteKeeper(1)
+
+        assertTrue(links.getReptileIdsForKeeper(1).isEmpty())
+        assertEquals(listOf(2), links.getKeeperIdsForReptile(1))
+    }
+
+    @Test
+    fun `deleting with a wrong id keeps all links`() {
+        links.linkKeeperToReptile(reptileId = 1, keeperId = 1)
+
+        keeperService.deleteKeeper(99)
+
+        assertEquals(listOf(1), links.getKeeperIdsForReptile(1))
+    }
+
+    @Test
     fun `deleting with a wrong id returns false`() {
         assertFalse(keeperService.deleteKeeper(99))
         assertEquals(2, keeperService.getKeepers().size)
@@ -64,7 +87,7 @@ class KeeperServiceTest {
     @Test
     fun `saving then loading brings back the keepers`() {
         keeperService.store()
-        val reloaded = KeeperService(serializer)
+        val reloaded = KeeperService(serializer, links)
         reloaded.load()
         assertEquals(listOf("Melanie", "Ann"), reloaded.getKeepers().map { it.name })
     }
@@ -72,7 +95,7 @@ class KeeperServiceTest {
     @Test
     fun `new keepers after loading continue after the highest id`() {
         keeperService.store()
-        val reloaded = KeeperService(serializer)
+        val reloaded = KeeperService(serializer, links)
         reloaded.load()
         reloaded.addKeeper(Keeper(name = "Bob"))
         assertEquals(3, reloaded.getKeepers().last().id)
