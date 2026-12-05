@@ -180,7 +180,9 @@ src/
     │   ├── Serializer.kt        # Save/load interface
     │   └── JSONSerializer.kt    # JSON save/load with Jackson
     └── utils/
-        └── UserInput.kt         # Input helpers (readNextInt, readNextLine, readNextDate…)
+        ├── UserInput.kt         # Reads input (readNextInt, readNextLine, readNextDate…)
+        ├── ValidateInput.kt     # Checks input (number ranges, dates) and the shared date format
+        └── NumberUtilities.kt   # Shows numbers without a useless .0
 └── test/kotlin/
     ├── model/
     │   └── ReptileTest.kt       # Readable display tests
@@ -190,7 +192,7 @@ src/
     │   ├── ReptileKeeperServiceTest.kt # Keeper–reptile link tests
     │   └── FakeSerializer.kt    # In-memory save/load used by the tests
     └── utils/
-        └── UserInputTest.kt     # Date and number input tests
+        └── ValidateInputTest.kt # Date and number input tests
 ```
 
 ---
