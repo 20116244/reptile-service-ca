@@ -1,4 +1,4 @@
-package persistance
+package persistence
 
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.kotlinModule

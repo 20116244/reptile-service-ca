@@ -64,7 +64,7 @@ Each reptile and each keeper also gets an ID number automatically. The app uses 
  ----------------------------------
  |     Reptile Database App       |
  ----------------------------------
- | NOTE MENU                      |
+ | MAIN MENU                      |
  |   1) Add a Reptile             |
  |   2) List All Reptiles         |
  |   3) Update a Reptile Info     |
@@ -84,14 +84,15 @@ Each reptile and each keeper also gets an ID number automatically. The app uses 
 ### List submenu
 
 ```
- 1) List all Reptiles
- 2) List Reptile by name
- 3) List Reptile by species
- 4) List Reptile by size
- 5) List Reptile by morphs
- 6) List Reptile by diet
- 7) List Reptile by health
- 8) List All Archived Reptile Notes
+ 1) List all reptiles
+ 2) List reptiles by name
+ 3) List reptiles by species
+ 4) List reptiles by size
+ 5) List reptiles by morphs
+ 6) List reptiles by diet
+ 7) List reptiles by health
+ 8) List archived reptiles
+ 0) Back to main menu
 ```
 
 ### Search submenu
@@ -173,10 +174,10 @@ src/
     │   ├── Keeper.kt            # Keeper data class
     │   └── ReptileKeeper.kt     # Link between one reptile and one keeper
     ├── service/
-    │   ├── ReptileNote.kt       # Reptile store logic (add, list, update, archive…)
+    │   ├── ReptileService.kt    # Reptile store logic (add, list, update, archive…)
     │   ├── KeeperService.kt     # Keeper store logic (add, update, delete…)
     │   └── ReptileKeeperService.kt # Links keepers and reptiles
-    ├── persistance/
+    ├── persistence/
     │   ├── Serializer.kt        # Save/load interface
     │   └── JSONSerializer.kt    # JSON save/load with Jackson
     └── utils/
@@ -187,7 +188,7 @@ src/
     ├── model/
     │   └── ReptileTest.kt       # Readable display tests
     ├── service/
-    │   ├── ReptileNoteTest.kt   # Reptile store tests
+    │   ├── ReptileServiceTest.kt # Reptile store tests
     │   ├── KeeperServiceTest.kt # Keeper store tests
     │   ├── ReptileKeeperServiceTest.kt # Keeper–reptile link tests
     │   └── FakeSerializer.kt    # In-memory save/load used by the tests
