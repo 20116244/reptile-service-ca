@@ -198,11 +198,12 @@ There are 112 unit tests covering the reptile store, the keeper store, the keepe
 
 ## ⚙️ Continuous integration
 
-Every push and pull request to `main` runs the GitHub Actions workflow in `.github/workflows/build-test-report.yml`, using Java 21. It has three jobs, each one starting when the previous one passes:
+Every push and pull request to `main` runs the GitHub Actions workflow in `.github/workflows/build-test-report.yml`, using Java 21. It has four jobs, each one starting when the previous one passes:
 
 1. **build**: compiles the app, checks the code style with ktlint and builds the jar
 2. **test**: runs all the unit tests and makes the coverage report
 3. **documentation**: generates the KDoc documentation website with Dokka
+4. **deploy-docs**: publishes the documentation website to GitHub Pages (only on pushes to `main`)
 
 Each job uploads its result, which you can download from the run's page on the [Actions tab](https://github.com/20116244/reptile-service-ca/actions):
 
@@ -211,13 +212,15 @@ Each job uploads its result, which you can download from the run's page on the [
 - **Code Coverage report**: the JaCoCo report, showing which code the tests cover
 - **KDoc Documentation Site**: the documentation website (open `index.html`)
 
+📖 The documentation is also online: **https://20116244.github.io/reptile-service-ca/**
+
 ---
 
 ## 🗂️ Project structure
 
 ```
 .github/workflows/
-└── build-test-report.yml       # CI: build, test and documentation jobs
+└── build-test-report.yml       # CI: build, test, documentation and GitHub Pages jobs
 src/
 └── main/kotlin/
     ├── Main.kt                  # Entry point, menus, user input
