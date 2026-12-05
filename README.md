@@ -1,6 +1,6 @@
 # 🦎 Reptile Database App
 
-A console app written in **Kotlin** for keeping track of your reptiles: their identity, morphs, health, diet, and the terrarium setup each one needs.
+A console app written in **Kotlin** for keeping track of your reptiles: their identity, morphs, health, diet, the terrarium setup each one needs, and the keepers who look after them.
 
 Built as a college project in software engineering.
 
@@ -15,9 +15,11 @@ Built as a college project in software engineering.
 - **Delete** a reptile, and **restore** it before you exit the app
 - **Archive** reptiles you no longer keep, **unarchive** them, and view them in the archived list
 - **Numbered lists:** Update, Delete, Archive, Unarchive and Restore show the reptiles with their numbers before asking which one, and the numbers are the same in every menu
-- **Readable display:** each reptile is shown as a short card instead of raw data
+- **Readable display:** each reptile is shown as a short card instead of raw data, with the names of its keepers
+- **Keepers:** add, list, update and delete the people who look after your reptiles (name and phone number)
+- **Many-to-many links:** a reptile can have several keepers and a keeper can look after several reptiles. Assign or remove a keeper, and list the keepers of a reptile or the reptiles of a keeper. Deleting a keeper also removes their links
 - **Safe input:** a wrong date (like `31.2.2026` or `27/09/2026`) asks again instead of crashing, numbers outside their range (friendliness 0–10, humidity 0–100%, no negative age, weight, length or terrarium size) are asked again, and a blank search tells you nothing was entered
-- **Save and load** profiles to and from a JSON file (`reptiles.json`). Both confirm when they work, and Load warns you before replacing unsaved changes
+- **Save and load** reptiles, keepers and their links to and from JSON files (`reptiles.json`, `keepers.json`, `reptileKeepers.json`). Both confirm when they work, and Load warns you before replacing unsaved changes
 - **Safe exit:** data is saved automatically when you quit. If loading failed at startup, the app does **not** save, so your existing file can't be overwritten with an empty list
 - **Logging** with [kotlin-logging](https://github.com/oshai/kotlin-logging)
 
@@ -45,6 +47,15 @@ Built as a college project in software engineering.
 | Cold side temperature | 24 | Number (°C) |
 | Humidity | 35 | Number (%) |
 
+Each reptile and each keeper also gets an ID number automatically. The app uses these IDs to link keepers to reptiles.
+
+## 🧑‍🌾 What gets stored for each keeper
+
+| Field | Example | Type |
+|---|---|---|
+| Name | Melanie | Text |
+| Phone | 087 123 4567 | Text |
+
 ---
 
 ## 🖥️ Main menu
@@ -64,6 +75,7 @@ Built as a college project in software engineering.
  |   8) Search a Reptile          |
  |   9) Restore a Reptile Profile |
  |  10) Unarchive a Reptile       |
+ |  11) Manage Keepers            |
  ----------------------------------
  |   0) Exit                      |
  ----------------------------------
@@ -93,6 +105,20 @@ Built as a college project in software engineering.
  0) Back to main menu
 ```
 
+### Keeper submenu
+
+```
+ 1) Add a Keeper
+ 2) List All Keepers
+ 3) Update a Keeper
+ 4) Delete a Keeper
+ 5) Assign Keeper to Reptile
+ 6) Remove Keeper from Reptile
+ 7) List Keepers of a Reptile
+ 8) List Reptiles of a Keeper
+ 0) Back to main menu
+```
+
 ### Example output
 
 ```
@@ -102,6 +128,7 @@ Built as a college project in software engineering.
    Size: 80 cm, 450 g | Friendliness: 6/10
    Adopted: 27.9.2026
    Terrarium: 120 cm, Sandy | Hot 30°C / Cool 27°C | Humidity 60%
+   Keepers: Melanie, Ann
 ```
 
 ---
@@ -122,7 +149,7 @@ cd reptile-service-ca
 
 Open the project in IntelliJ IDEA and run `main()` in `src/main/kotlin/Main.kt`.
 
-When it starts, the app looks for `reptiles.json` in the working directory and loads it if it's there.
+When it starts, the app looks for `reptiles.json`, `keepers.json` and `reptileKeepers.json` in the working directory and loads them if they're there.
 
 ### Run the tests
 
@@ -131,7 +158,7 @@ When it starts, the app looks for `reptiles.json` in the working directory and l
 .\gradlew test      # Windows
 ```
 
-There are 65 unit tests covering the reptile store, the readable display, and date and number input.
+There are 90 unit tests covering the reptile store, the keeper store, the keeper–reptile links, the readable display, and date and number input.
 
 ---
 
@@ -142,9 +169,13 @@ src/
 └── main/kotlin/
     ├── Main.kt                  # Entry point, menus, user input
     ├── model/
-    │   └── Reptile.kt           # Reptile data class
+    │   ├── Reptile.kt           # Reptile data class
+    │   ├── Keeper.kt            # Keeper data class
+    │   └── ReptileKeeper.kt     # Link between one reptile and one keeper
     ├── service/
-    │   └── ReptileNote.kt       # Reptile store logic (add, list, update, archive…)
+    │   ├── ReptileNote.kt       # Reptile store logic (add, list, update, archive…)
+    │   ├── KeeperService.kt     # Keeper store logic (add, update, delete…)
+    │   └── ReptileKeeperService.kt # Links keepers and reptiles
     ├── persistance/
     │   ├── Serializer.kt        # Save/load interface
     │   └── JSONSerializer.kt    # JSON save/load with Jackson
@@ -154,7 +185,10 @@ src/
     ├── model/
     │   └── ReptileTest.kt       # Readable display tests
     ├── service/
-    │   └── ReptileNoteTest.kt   # Reptile store tests
+    │   ├── ReptileNoteTest.kt   # Reptile store tests
+    │   ├── KeeperServiceTest.kt # Keeper store tests
+    │   ├── ReptileKeeperServiceTest.kt # Keeper–reptile link tests
+    │   └── FakeSerializer.kt    # In-memory save/load used by the tests
     └── utils/
         └── UserInputTest.kt     # Date and number input tests
 ```
@@ -170,6 +204,15 @@ src/
 - Gradle (Kotlin DSL)
 
 ---
+
+## 🆕 What's new in V3
+
+- New **Manage Keepers** menu (option 11): add, list, update and delete keepers
+- **Many-to-many relationship:** assign keepers to reptiles, remove them, and list the keepers of a reptile or the reptiles of a keeper
+- Reptile cards show the names of their keepers
+- Each reptile now has an ID number, so links still work when reptiles are archived or the list changes
+- Keepers and links are saved in `keepers.json` and `reptileKeepers.json`
+- Unit tests went from 65 to 90
 
 ## 🆕 What's new in V2.1
 
