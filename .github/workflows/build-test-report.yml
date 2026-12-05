@@ -15,7 +15,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
 
@@ -26,12 +25,39 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      # Runs the Gradle build task
-      - name: Run the Gradle Build
-        run: ./gradlew build
+      # Runs the Gradle build task, but without running the JUnit tests
+      - name: Run the Gradle Build -x test
+        run: ./gradlew build -x test
+
       # Builds a 'fat' jar file with the dependencies from Gradle
       - name: Archive Jar with Dependencies
         uses: actions/upload-artifact@v4.4.2
         with:
           name: Jar with Dependencies
           path: build/libs
+
+  test:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+
+      # Runs the Gradle test task
+      - name: Test with Gradle
+        run: ./gradlew test --tests "*"
+
+      # Builds a zip file with JUnit test report in it
+      - name: Archive test report
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Test report
+          path: build/reports/tests/test
+
+      # Builds a zip file with JUnit code coverage report in it
+      - name: Archive coverage report
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Code Coverage report
+          path: build/reports/jacoco/test/html
