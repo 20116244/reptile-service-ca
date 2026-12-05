@@ -7,12 +7,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ReptileTest {
-
     private fun reptile(
         age: Int = 4,
         lengthCm: Double = 80.0,
         weightGrams: Double = 450.0,
-        isArchived: Boolean = false
+        isArchived: Boolean = false,
     ) = Reptile(
         scientificName = "Heterodon nasicus",
         name = "Clementine",
@@ -31,7 +30,7 @@ class ReptileTest {
         hotSideTempC = 30.0,
         coolSideTempC = 27.0,
         humidityPercent = 60.0,
-        isArchived = isArchived
+        isArchived = isArchived,
     )
 
     @Test
@@ -41,14 +40,15 @@ class ReptileTest {
 
     @Test
     fun `display shows the full card`() {
-        val expected = listOf(
-            "Clementine (Heterodon nasicus)",
-            "   Species: Western hognose | Sex: Female | Age: 4 years",
-            "   Morphs: Albino | Diet: Mice | Health: Healthy",
-            "   Size: 80 cm, 450 g | Friendliness: 6/10",
-            "   Adopted: 27.9.2026",
-            "   Terrarium: 120 cm, Sandy | Hot 30°C / Cool 27°C | Humidity 60%"
-        )
+        val expected =
+            listOf(
+                "Clementine (Heterodon nasicus)",
+                "   Species: Western hognose | Sex: Female | Age: 4 years",
+                "   Morphs: Albino | Diet: Mice | Health: Healthy",
+                "   Size: 80 cm, 450 g | Friendliness: 6/10",
+                "   Adopted: 27.9.2026",
+                "   Terrarium: 120 cm, Sandy | Hot 30°C / Cool 27°C | Humidity 60%",
+            )
         assertEquals(expected, reptile().display().lines())
     }
 

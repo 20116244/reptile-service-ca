@@ -18,8 +18,11 @@ val dateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d.M.uuuu").with
  * @param max The biggest number allowed.
  * @return The number, or `null` if the text is not a whole number or is out of range.
  */
-fun parseIntInRange(text: String, min: Int = Int.MIN_VALUE, max: Int = Int.MAX_VALUE): Int? =
-    text.trim().toIntOrNull()?.takeIf { it in min..max }
+fun parseIntInRange(
+    text: String,
+    min: Int = Int.MIN_VALUE,
+    max: Int = Int.MAX_VALUE,
+): Int? = text.trim().toIntOrNull()?.takeIf { it in min..max }
 
 /**
  * Turns text into a decimal number if it is valid and between [min] and [max].
@@ -29,8 +32,11 @@ fun parseIntInRange(text: String, min: Int = Int.MIN_VALUE, max: Int = Int.MAX_V
  * @param max The biggest number allowed.
  * @return The number, or `null` if the text is not a number or is out of range.
  */
-fun parseDoubleInRange(text: String, min: Double = -Double.MAX_VALUE, max: Double = Double.MAX_VALUE): Double? =
-    text.trim().toDoubleOrNull()?.takeIf { it in min..max }
+fun parseDoubleInRange(
+    text: String,
+    min: Double = -Double.MAX_VALUE,
+    max: Double = Double.MAX_VALUE,
+): Double? = text.trim().toDoubleOrNull()?.takeIf { it in min..max }
 
 /**
  * Turns text into a date using [dateFormat].
@@ -38,8 +44,7 @@ fun parseDoubleInRange(text: String, min: Double = -Double.MAX_VALUE, max: Doubl
  * @param text The text to read, for example `27.9.2026`.
  * @return The date, or `null` if the text is not a valid date.
  */
-fun parseDateOrNull(text: String): LocalDate? =
-    runCatching { LocalDate.parse(text.trim(), dateFormat) }.getOrNull()
+fun parseDateOrNull(text: String): LocalDate? = runCatching { LocalDate.parse(text.trim(), dateFormat) }.getOrNull()
 
 /**
  * Checks that a name is not empty.

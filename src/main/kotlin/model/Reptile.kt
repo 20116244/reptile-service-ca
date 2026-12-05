@@ -1,7 +1,7 @@
 package model
-import java.time.LocalDate
 import utils.dateFormat
 import utils.formatNumber
+import java.time.LocalDate
 
 /**
  * A reptile profile stored in the Reptile Database.
@@ -29,7 +29,7 @@ import utils.formatNumber
  * @property isArchived `true` if the reptile is archived and hidden from the active list.
  * @constructor Creates a reptile profile with all its details.
  */
-data class Reptile (
+data class Reptile(
     var id: Int = 0,
     val scientificName: String,
     var name: String,
@@ -48,7 +48,7 @@ data class Reptile (
     var hotSideTempC: Double,
     var coolSideTempC: Double,
     var humidityPercent: Double,
-    var isArchived: Boolean = false
+    var isArchived: Boolean = false,
 ) {
     /**
      * Builds a short readable card of the reptile for the menus.
@@ -66,7 +66,9 @@ data class Reptile (
             "   Morphs: $morphs | Diet: $diet | Health: $health",
             "   Size: ${formatNumber(lengthCm)} cm, ${formatNumber(weightGrams)} g | Friendliness: $friendliness/10",
             "   Adopted: ${adoptionDate.format(dateFormat)}",
-            "   Terrarium: $terrariumSizeCm cm, $habitat | Hot ${formatNumber(hotSideTempC)}°C / Cool ${formatNumber(coolSideTempC)}°C | Humidity ${formatNumber(humidityPercent)}%"
+            "   Terrarium: $terrariumSizeCm cm, $habitat | Hot ${formatNumber(
+                hotSideTempC,
+            )}°C / Cool ${formatNumber(coolSideTempC)}°C | Humidity ${formatNumber(humidityPercent)}%",
         ).joinToString("\n")
     }
 }

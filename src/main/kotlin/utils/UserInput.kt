@@ -10,8 +10,12 @@ import java.time.LocalDate
  * @param max The biggest number allowed.
  * @return The number entered by the user.
  */
-fun readNextInt(prompt: String = "", min: Int = Int.MIN_VALUE, max: Int = Int.MAX_VALUE): Int {
-    while (true){
+fun readNextInt(
+    prompt: String = "",
+    min: Int = Int.MIN_VALUE,
+    max: Int = Int.MAX_VALUE,
+): Int {
+    while (true) {
         print(prompt)
         val value = parseIntInRange(readln(), min, max)
         if (value != null) {
@@ -35,6 +39,7 @@ fun readNextLine(prompt: String = ""): String {
     print(prompt)
     return readln()
 }
+
 /**
  * Asks the user for a line of text until [isValid] accepts it.
  *
@@ -43,7 +48,11 @@ fun readNextLine(prompt: String = ""): String {
  * @param isValid The check the text must pass, for example [isValidPhone].
  * @return The valid text, without spaces at the start or end.
  */
-fun readValidLine(prompt: String, errorMessage: String, isValid: (String) -> Boolean): String {
+fun readValidLine(
+    prompt: String,
+    errorMessage: String,
+    isValid: (String) -> Boolean,
+): String {
     while (true) {
         val text = readNextLine(prompt)
         if (isValid(text)) {
@@ -52,6 +61,7 @@ fun readValidLine(prompt: String, errorMessage: String, isValid: (String) -> Boo
         println(errorMessage)
     }
 }
+
 /**
  * Asks the user for a decimal number until they enter a valid one between [min] and [max].
  *
@@ -60,7 +70,11 @@ fun readValidLine(prompt: String, errorMessage: String, isValid: (String) -> Boo
  * @param max The biggest number allowed.
  * @return The number entered by the user.
  */
-fun readNextDouble(prompt: String = "", min: Double = -Double.MAX_VALUE, max: Double = Double.MAX_VALUE): Double {
+fun readNextDouble(
+    prompt: String = "",
+    min: Double = -Double.MAX_VALUE,
+    max: Double = Double.MAX_VALUE,
+): Double {
     while (true) {
         print(prompt)
 
@@ -76,6 +90,7 @@ fun readNextDouble(prompt: String = "", min: Double = -Double.MAX_VALUE, max: Do
         }
     }
 }
+
 /**
  * Asks the user a yes or no question.
  *

@@ -14,7 +14,7 @@ package model
 data class Keeper(
     var id: Int = 0,
     var name: String = "",
-    var phone: String = ""
+    var phone: String = "",
 ) {
     /**
      * Builds a short readable version of the keeper for the menus.

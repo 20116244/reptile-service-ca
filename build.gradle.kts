@@ -1,6 +1,8 @@
 plugins {
     kotlin("jvm") version "2.2.20"
     id("org.jetbrains.dokka") version "2.2.0"
+    jacoco
+    id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
     application
 }
 
@@ -22,7 +24,23 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
 }
 kotlin {
     jvmToolchain(21)
+}
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = "MainKt"
+    }
+    // for building a fat jar - include all dependencies
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(sourceSets.main.get().output)
+    dependsOn(configurations.runtimeClasspath)
+    from({
+        configurations.runtimeClasspath
+            .get()
+            .filter { it.name.endsWith("jar") }
+            .map { zipTree(it) }
+    })
 }
